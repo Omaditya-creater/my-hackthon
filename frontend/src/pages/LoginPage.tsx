@@ -24,6 +24,7 @@ import {
   Wifi,
   WifiOff,
   Download,
+  ArrowLeft,
 } from 'lucide-react';
 import {
   authenticateOrRegisterUser,
@@ -93,8 +94,6 @@ export const LoginPage: React.FC = () => {
   const [enteredOtp, setEnteredOtp] = useState('');
   const [otpRemainingSeconds, setOtpRemainingSeconds] = useState(300);
   const [resendCooldown, setResendCooldown] = useState(60);
-  const [liveOtpPreview, setLiveOtpPreview] = useState<string | null>(null);
-  const [isLiveDelivery, setIsLiveDelivery] = useState(false);
 
   // Status states
   const [isLoading, setIsLoading] = useState(false);
@@ -168,7 +167,7 @@ export const LoginPage: React.FC = () => {
 
   // Pre-warm FastAPI backend in the background so cold starts are eliminated before submit
   useEffect(() => {
-    checkBackendHealth(10000).catch(() => {});
+    checkBackendHealth(35000).catch(() => {});
   }, []);
 
   const handleToggleMode = (targetMode: AppMode) => {
@@ -257,6 +256,7 @@ export const LoginPage: React.FC = () => {
       }
 
       setIsLoading(true);
+      setSuccessMsg('Connecting to live email server to send your verification code...');
       const otpRes = await sendRegistrationOtp({
         email: regEmail,
         username: regUsername,
@@ -265,23 +265,16 @@ export const LoginPage: React.FC = () => {
       setIsLoading(false);
 
       if (!otpRes.success) {
+        setSuccessMsg(null);
         setError(otpRes.error || 'Failed to dispatch verification OTP');
         return;
       }
 
-      setIsLiveDelivery(Boolean(otpRes.isLiveDelivery));
-      setLiveOtpPreview(otpRes.otpPreview || null);
       setOtpRemainingSeconds(300);
       setResendCooldown(60);
       setStep('otp');
-
-      if (otpRes.isLiveDelivery) {
-        setSuccessMsg(`⚡ Verification code dispatched directly to your Gmail: ${regEmail}! Please check your Inbox (or Spam/Promotions folder).`);
-        setError(null);
-      } else {
-        setSuccessMsg(null);
-        setError(`Notice: Live email delivery encountered an issue (${otpRes.message || 'Backend offline'}). Instant verification passcode is provided below.`);
-      }
+      setSuccessMsg(`⚡ Verification code sent to your Gmail: ${regEmail}. Please check your Inbox (or Spam/Promotions folder).`);
+      setError(null);
       return;
     }
 
@@ -294,27 +287,21 @@ export const LoginPage: React.FC = () => {
       }
 
       setIsLoading(true);
+      setSuccessMsg('Connecting to live email server to send your login code...');
       const otpRes = await sendLoginOtp({ email: loginEmail });
       setIsLoading(false);
 
       if (!otpRes.success) {
+        setSuccessMsg(null);
         setError(otpRes.error || 'Failed to dispatch login OTP');
         return;
       }
 
-      setIsLiveDelivery(Boolean(otpRes.isLiveDelivery));
-      setLiveOtpPreview(otpRes.otpPreview || null);
       setOtpRemainingSeconds(300);
       setResendCooldown(60);
       setStep('otp');
-
-      if (otpRes.isLiveDelivery) {
-        setSuccessMsg(`⚡ Login code dispatched directly to your Gmail: ${loginEmail}! Please check your Inbox (or Spam/Promotions folder).`);
-        setError(null);
-      } else {
-        setSuccessMsg(null);
-        setError(`Notice: Live email delivery encountered an issue (${otpRes.message || 'Backend offline'}). Instant verification passcode is provided below.`);
-      }
+      setSuccessMsg(`⚡ Login code sent to your Gmail: ${loginEmail}. Please check your Inbox (or Spam/Promotions folder).`);
+      setError(null);
       return;
     }
 
@@ -420,17 +407,10 @@ export const LoginPage: React.FC = () => {
     setIsLoading(false);
 
     if (res.success) {
-      setIsLiveDelivery(Boolean(res.isLiveDelivery));
-      setLiveOtpPreview(res.otpPreview || null);
       setResendCooldown(60);
       setOtpRemainingSeconds(300);
-      if (res.isLiveDelivery) {
-        setSuccessMsg(`⚡ A fresh verification OTP has been dispatched directly to your Gmail: ${targetEmail}`);
-        setError(null);
-      } else {
-        setSuccessMsg(`⚡ Fresh OTP generated: ${res.otpPreview}`);
-        setError(null);
-      }
+      setSuccessMsg(`⚡ A fresh verification OTP has been sent to your Gmail: ${targetEmail}`);
+      setError(null);
     } else {
       setError(res.error || 'Unable to resend code');
     }
@@ -474,25 +454,20 @@ export const LoginPage: React.FC = () => {
     }
 
     setIsDemoSubmitting(true);
+    setDemoSuccess('Connecting to live email server...');
     try {
       const res = await sendDemoOtp({ email: clean });
       setIsDemoSubmitting(false);
 
       if (!res.success) {
+        setDemoSuccess(null);
         setDemoError(res.error || 'Failed to dispatch demo passcode.');
         return;
       }
 
       setDemoStep('otp');
       setDemoTimer(OTP_DEMO_VALIDITY_SECONDS);
-      if (res.isLiveDelivery) {
-        setDemoSuccess(`⚡ 6-digit passcode dispatched directly to your Gmail: ${clean}! Valid for 60 seconds.`);
-      } else {
-        setDemoSuccess(`Demo passcode active. (Live delivery note: ${res.message || 'Render backend is awake or warming up.'}).`);
-        if (res.otpPreview) {
-          setDemoOtp(res.otpPreview);
-        }
-      }
+      setDemoSuccess(`⚡ 6-digit passcode sent directly to your Gmail: ${clean}! Valid for 60 seconds.`);
     } catch (err: any) {
       setIsDemoSubmitting(false);
       setDemoError('Network error connecting to verification service.');
@@ -570,10 +545,11 @@ export const LoginPage: React.FC = () => {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
         position: 'relative',
-        padding: '1.5rem',
-        overflow: 'hidden',
+        padding: '1rem 1rem 2.5rem 1rem',
+        overflowX: 'hidden',
+        overflowY: 'auto',
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
         color: '#f8fafc',
       }}
@@ -605,12 +581,15 @@ export const LoginPage: React.FC = () => {
       {/* Top Bar with Demo Mode Action */}
       <div
         style={{
-          position: 'absolute',
-          top: '1.25rem',
-          right: '1.5rem',
+          width: '100%',
+          maxWidth: '1040px',
           display: 'flex',
           alignItems: 'center',
+          justifyContent: 'flex-end',
+          flexWrap: 'wrap',
           gap: '0.6rem',
+          marginBottom: '1rem',
+          position: 'relative',
           zIndex: 40,
         }}
       >
@@ -673,10 +652,13 @@ export const LoginPage: React.FC = () => {
         style={{
           position: 'relative',
           width: '580px',
-          height: '580px',
+          minHeight: '580px',
           maxWidth: '96vw',
-          maxHeight: '96vw',
+          margin: 'auto 0',
+          paddingTop: '0.5rem',
+          paddingBottom: '1.25rem',
           display: 'flex',
+          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           perspective: '1200px',
@@ -688,9 +670,9 @@ export const LoginPage: React.FC = () => {
         {/* Floating 3D Stark Marvel Hero Protocol Badge */}
         <div
           style={{
-            position: 'absolute',
-            top: '-26px',
+            position: 'relative',
             zIndex: 30,
+            marginBottom: '14px',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
@@ -737,94 +719,112 @@ export const LoginPage: React.FC = () => {
           />
         </div>
 
-        {/* 3D Outer Rotating Quantum Gyro Ring */}
+        {/* Centered Circular Reactor Dial Rings & SVG Ticks */}
         <div
           style={{
             position: 'absolute',
-            inset: '-20px',
-            borderRadius: '50%',
-            border: '1.5px dashed rgba(56, 189, 248, 0.65)',
-            boxShadow: '0 0 25px rgba(56, 189, 248, 0.35)',
-            animation: 'marvelSpinClockwise 50s linear infinite',
+            top: '50%',
+            left: '50%',
+            width: '560px',
+            height: '560px',
+            maxWidth: '94vw',
+            maxHeight: '94vw',
+            transform: 'translate(-50%, -50%) translateZ(-10px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             pointerEvents: 'none',
-            transform: 'translateZ(-15px)',
-          }}
-        />
-
-        {/* 3D Counter-Rotating Holographic Arc Segments Ring */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: '4px',
-            borderRadius: '50%',
-            border: '2px solid transparent',
-            borderTopColor: 'rgba(245, 158, 11, 0.9)',
-            borderBottomColor: 'rgba(56, 189, 248, 0.9)',
-            animation: 'marvelSpinCounter 36s linear infinite',
-            pointerEvents: 'none',
-            filter: 'drop-shadow(0 0 16px rgba(56, 189, 248, 0.75)) drop-shadow(0 0 14px rgba(245, 158, 11, 0.65))',
-            transform: 'translateZ(-5px)',
-          }}
-        />
-
-        {/* 3D Ambient Radiant Core Aura */}
-        <div
-          style={{
-            position: 'absolute',
-            width: '460px',
-            height: '460px',
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(245, 158, 11, 0.22) 45%, transparent 72%)',
-            pointerEvents: 'none',
-            animation: 'marvelArcCorePulse 4s ease-in-out infinite',
-            transform: 'translateZ(-25px)',
-          }}
-        />
-
-        {/* SVG Circular Dial Ticks */}
-        <svg
-          viewBox="0 0 540 540"
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            pointerEvents: 'none',
-            userSelect: 'none',
-            transform: 'translateZ(5px)',
           }}
         >
-          {ticks.map((tick) => {
-            const cx = 270;
-            const cy = 270;
-            const rInner = 208;
-            const rOuter = 236;
-            const rad = (tick.angle * Math.PI) / 180;
-            const x1 = cx + rInner * Math.cos(rad);
-            const y1 = cy + rInner * Math.sin(rad);
-            const x2 = cx + rOuter * Math.cos(rad);
-            const y2 = cy + rOuter * Math.sin(rad);
+          {/* 3D Outer Rotating Quantum Gyro Ring */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: '-20px',
+              borderRadius: '50%',
+              border: '1.5px dashed rgba(56, 189, 248, 0.65)',
+              boxShadow: '0 0 25px rgba(56, 189, 248, 0.35)',
+              animation: 'marvelSpinClockwise 50s linear infinite',
+              pointerEvents: 'none',
+              transform: 'translateZ(-15px)',
+            }}
+          />
 
-            return (
-              <line
-                key={tick.index}
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                stroke={tick.color}
-                strokeWidth={tick.isOrangeGlow ? 4.5 : 4.0}
-                strokeLinecap="round"
-                opacity={tick.opacity}
-                style={{
-                  filter: tick.filter,
-                  transition: 'stroke 0.3s ease, filter 0.3s ease',
-                }}
-              />
-            );
-          })}
-        </svg>
+          {/* 3D Counter-Rotating Holographic Arc Segments Ring */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: '4px',
+              borderRadius: '50%',
+              border: '2px solid transparent',
+              borderTopColor: 'rgba(245, 158, 11, 0.9)',
+              borderBottomColor: 'rgba(56, 189, 248, 0.9)',
+              animation: 'marvelSpinCounter 36s linear infinite',
+              pointerEvents: 'none',
+              filter: 'drop-shadow(0 0 16px rgba(56, 189, 248, 0.75)) drop-shadow(0 0 14px rgba(245, 158, 11, 0.65))',
+              transform: 'translateZ(-5px)',
+            }}
+          />
+
+          {/* 3D Ambient Radiant Core Aura */}
+          <div
+            style={{
+              position: 'absolute',
+              width: '460px',
+              height: '460px',
+              borderRadius: '50%',
+              background: 'radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(245, 158, 11, 0.22) 45%, transparent 72%)',
+              pointerEvents: 'none',
+              animation: 'marvelArcCorePulse 4s ease-in-out infinite',
+              transform: 'translateZ(-25px)',
+            }}
+          />
+
+          {/* SVG Circular Dial Ticks */}
+          <svg
+            viewBox="0 0 540 540"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              pointerEvents: 'none',
+              userSelect: 'none',
+              transform: 'translateZ(5px)',
+            }}
+          >
+            {ticks.map((tick) => {
+              const cx = 270;
+              const cy = 270;
+              const rInner = 208;
+              const rOuter = 236;
+              const rad = (tick.angle * Math.PI) / 180;
+              const x1 = cx + rInner * Math.cos(rad);
+              const y1 = cy + rInner * Math.sin(rad);
+              const x2 = cx + rOuter * Math.cos(rad);
+              const y2 = cy + rOuter * Math.sin(rad);
+
+              return (
+                <line
+                  key={tick.index}
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke={tick.color}
+                  strokeWidth={tick.isOrangeGlow ? 4.5 : 4.0}
+                  strokeLinecap="round"
+                  opacity={tick.opacity}
+                  style={{
+                    filter: tick.filter,
+                    transition: 'stroke 0.3s ease, filter 0.3s ease',
+                  }}
+                />
+              );
+            })}
+          </svg>
+        </div>
 
         {/* Center Form Container with Holographic 3D Floating Glass & HUD Brackets */}
         <div
@@ -1108,6 +1108,53 @@ export const LoginPage: React.FC = () => {
             </div>
           )}
 
+          {/* Header Row with Prominent Back Button + Title */}
+          {appMode === 'online' && (step === 'otp' || isSignUp || loginMethod === 'otp') && (
+            <div
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-start',
+                marginBottom: '0.5rem',
+              }}
+            >
+              <button
+                type="button"
+                id="login-card-back-button"
+                onClick={() => {
+                  if (step === 'otp') {
+                    setStep('auth');
+                    setEnteredOtp('');
+                  } else if (isSignUp) {
+                    setIsSignUp(false);
+                  } else if (loginMethod === 'otp') {
+                    setLoginMethod('password');
+                  }
+                  setError(null);
+                  setSuccessMsg(null);
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '5px 12px',
+                  borderRadius: '9999px',
+                  backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                  border: '1px solid rgba(56, 189, 248, 0.4)',
+                  color: '#38bdf8',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                <ArrowLeft size={14} />
+                <span>{step === 'otp' ? 'Back' : 'Back to Login'}</span>
+              </button>
+            </div>
+          )}
+
           {/* Header Title */}
           <h1
             style={{
@@ -1369,91 +1416,29 @@ export const LoginPage: React.FC = () => {
                 </p>
               </div>
 
-              {/* Delivery Status Indicator */}
-              {isLiveDelivery ? (
-                <div
-                  style={{
-                    backgroundColor: 'rgba(34, 197, 94, 0.12)',
-                    border: '1px solid rgba(34, 197, 94, 0.35)',
-                    borderRadius: '10px',
-                    padding: '0.65rem 0.85rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    fontSize: '0.76rem',
-                    color: '#86efac',
-                    textAlign: 'left',
-                  }}
-                >
-                  <CheckCircle size={16} style={{ flexShrink: 0, color: '#22c55e' }} />
-                  <div>
-                    <strong>Verification Code Sent Directly to Your Gmail!</strong>
-                    <div style={{ color: '#cbd5e1', fontSize: '0.72rem', marginTop: '2px' }}>
-                      Delivered to <span style={{ color: '#38bdf8', fontWeight: 600 }}>{email || (username.includes('@') ? username : '')}</span> from <em>neurobridge123@gmail.com</em>. Please check your Inbox (or Spam/Promotions folder) and enter the 6 digits below.
-                    </div>
+              {/* Clean Email Delivery Confirmation */}
+              <div
+                style={{
+                  backgroundColor: 'rgba(34, 197, 94, 0.12)',
+                  border: '1px solid rgba(34, 197, 94, 0.35)',
+                  borderRadius: '10px',
+                  padding: '0.65rem 0.85rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontSize: '0.76rem',
+                  color: '#86efac',
+                  textAlign: 'left',
+                }}
+              >
+                <CheckCircle size={16} style={{ flexShrink: 0, color: '#22c55e' }} />
+                <div>
+                  <strong>Verification Code Sent to Your Gmail!</strong>
+                  <div style={{ color: '#cbd5e1', fontSize: '0.72rem', marginTop: '2px' }}>
+                    Sent to <span style={{ color: '#38bdf8', fontWeight: 600 }}>{email || (username.includes('@') ? username : '')}</span>. Please check your Inbox (or Spam/Promotions folder) and enter the 6 digits below.
                   </div>
                 </div>
-              ) : (
-                <div
-                  style={{
-                    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-                    border: '1px solid rgba(245, 158, 11, 0.35)',
-                    borderRadius: '10px',
-                    padding: '0.65rem 0.85rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '6px',
-                    fontSize: '0.76rem',
-                    color: '#fde68a',
-                    textAlign: 'left',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <AlertCircle size={16} style={{ flexShrink: 0, color: '#f59e0b' }} />
-                    <strong>Live Email Server Notice</strong>
-                  </div>
-                  <div style={{ color: '#cbd5e1', fontSize: '0.72rem' }}>
-                    Live email delivery could not be completed. You can use the instant backup passcode below to continue without interruption.
-                  </div>
-                  {liveOtpPreview && (
-                    <div
-                      style={{
-                        marginTop: '4px',
-                        padding: '6px 10px',
-                        backgroundColor: 'rgba(15, 23, 42, 0.8)',
-                        border: '1px solid rgba(245, 158, 11, 0.5)',
-                        borderRadius: '8px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <div>
-                        <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Backup Passcode: </span>
-                        <strong style={{ color: '#38bdf8', fontSize: '0.95rem', letterSpacing: '0.12em' }}>
-                          {liveOtpPreview}
-                        </strong>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setEnteredOtp(liveOtpPreview)}
-                        style={{
-                          padding: '3px 8px',
-                          fontSize: '0.72rem',
-                          fontWeight: 700,
-                          borderRadius: '6px',
-                          border: 'none',
-                          backgroundColor: '#f59e0b',
-                          color: '#0f172a',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Autofill
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
+              </div>
 
               {/* OTP Input Field */}
               <div style={{ position: 'relative', width: '100%' }}>
@@ -1599,22 +1584,32 @@ export const LoginPage: React.FC = () => {
               {/* Back to Edit Details */}
               <button
                 type="button"
+                id="otp-back-edit-button"
                 onClick={() => {
                   setStep('auth');
+                  setEnteredOtp('');
                   setError(null);
                   setSuccessMsg(null);
                 }}
                 style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#94a3b8',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  alignSelf: 'center',
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  border: '1px solid rgba(148, 163, 184, 0.3)',
+                  borderRadius: '9999px',
+                  padding: '6px 14px',
+                  color: '#cbd5e1',
                   fontSize: '0.78rem',
+                  fontWeight: 600,
                   cursor: 'pointer',
                   marginTop: '0.25rem',
-                  textDecoration: 'underline',
                 }}
               >
-                ← Back to Edit Details
+                <ArrowLeft size={13} />
+                <span>Back to Edit Details</span>
               </button>
             </form>
           ) : (

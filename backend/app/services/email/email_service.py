@@ -133,9 +133,9 @@ class EmailService:
           <tr>
             <td style="background: linear-gradient(180deg, #1e1b4b 0%, #0c1220 100%); padding: 36px 20px 24px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
               
-              <!-- ATLAS 2.0 CORE AUTH Pill Badge -->
+              <!-- NEUROBRIDGE CORE AUTH Pill Badge -->
               <div style="display: inline-block; padding: 4px 16px; background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.45); border-radius: 9999px; color: #a5b4fc; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;">
-                ATLAS 2.0 CORE AUTH
+                NEUROBRIDGE CORE AUTH
               </div>
 
               <!-- Main Title -->
@@ -159,7 +159,7 @@ class EmailService:
                 Hello,
               </p>
               <p style="margin: 0 0 24px 0; color: #cbd5e1; font-size: 14px; line-height: 1.6;">
-                A secure login request was initiated for your ATLAS 2.0 account associated with <span style="color: #38bdf8; font-weight: 600;">{display_email}</span>.
+                A secure login request was initiated for your Neurobridge account associated with <span style="color: #38bdf8; font-weight: 600;">{display_email}</span>.
               </p>
 
               <!-- One-Time Verification Code Box (Single Horizontal Row) -->
@@ -189,20 +189,20 @@ class EmailService:
 
               <!-- Instruction Paragraph -->
               <p style="margin: 0 0 22px 0; color: #94a3b8; font-size: 13px; line-height: 1.6;">
-                Enter this 6-digit code on the ATLAS 2.0 login screen to verify your identity and gain immediate access to your workspace.
+                Enter this 6-digit code on the Neurobridge login screen to verify your identity and gain immediate access to your workspace.
               </p>
 
               <!-- Security Notice Callout -->
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #111827; border-left: 3px solid #6366f1; border-radius: 6px; margin-bottom: 24px;">
                 <tr>
                   <td style="padding: 12px 14px; color: #94a3b8; font-size: 12px; line-height: 1.5;">
-                    <strong style="color: #e2e8f0;">Security Notice:</strong> Never share this code with anyone. ATLAS staff will never ask for your one-time verification code. If you did not request this, please change your credentials immediately.
+                    <strong style="color: #e2e8f0;">Security Notice:</strong> Never share this code with anyone. Neurobridge staff will never ask for your one-time verification code. If you did not request this, please change your credentials immediately.
                   </td>
                 </tr>
               </table>
 
               <p style="margin: 0; color: #475569; font-size: 11px; text-align: center;">
-                Protected by <strong>ATLAS Core Authentication Shield</strong> · Automated Security Transmission
+                Protected by <strong>Neurobridge Core Authentication Shield</strong> · Automated Security Transmission
               </p>
 
             </td>
@@ -211,7 +211,7 @@ class EmailService:
           <!-- Footer -->
           <tr>
             <td style="background-color: #080c16; padding: 16px 20px; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 11px; color: #475569;">
-              ATLAS 2.0 Academic System · All Rights Reserved
+              Neurobridge Academic System · All Rights Reserved
             </td>
           </tr>
         </table>
@@ -271,10 +271,11 @@ class EmailService:
             "textContent": text_content
         }
 
-        try:
-            import urllib.request
-            import json
+        import json
+        import urllib.error
+        import urllib.request
 
+        try:
             data_bytes = json.dumps(payload).encode("utf-8")
             req = urllib.request.Request(
                 self.brevo_api_url,
@@ -300,6 +301,20 @@ class EmailService:
                     "provider": "Brevo API",
                     "message": f"Verification code successfully dispatched directly to {clean_to} via Brevo Mailer"
                 }
+        except urllib.error.HTTPError as e:
+            err_body = ""
+            try:
+                err_body = e.read().decode("utf-8", errors="replace")
+                err_json = json.loads(err_body)
+                err_msg = err_json.get("message") or err_body
+            except Exception:
+                err_msg = err_body or str(e)
+            print(f"\n[NEUROBRIDGE BREVO ERROR] HTTP {e.code} API dispatch failed: {err_msg}")
+            return {
+                "success": False,
+                "error": f"Brevo API HTTP {e.code}: {err_msg}",
+                "details": err_msg
+            }
         except Exception as e:
             print(f"\n[NEUROBRIDGE BREVO ERROR] API dispatch failed: {e}")
             return {
