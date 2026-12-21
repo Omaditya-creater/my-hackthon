@@ -24,7 +24,6 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  scroll-behavior: smooth;
 }
 
 [data-contrast="high"] body {
@@ -713,6 +712,25 @@ h1, h2, h3, h4, h5, h6 {
 
 .route-transition {
   animation: routeFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth Scroll Progress Indicator (driven by GSAP ScrollTrigger) */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  z-index: 1100;
+  background: linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-teal) 100%);
+  pointer-events: none;
+}
+
+[data-contrast="high"] .scroll-progress-bar {
+  background: #FFFF00;
+  height: 3px;
 }
 
 .animate-pulse-subtle {

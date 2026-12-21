@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Flame, CheckCircle, Clock, BookOpen } from 'lucide-react';
+import { useGsapReveal } from '../../motion/useGsapReveal';
 import { calculateStreak, getTotalProblemsSolved } from '../../storage/activityStore';
 import { getAllFlashcards, getDueFlashcards } from '../../storage/flashcardStore';
 
@@ -7,7 +8,10 @@ import { useLanguage } from '../../i18n/LanguageContext';
 
 export const StatsRow: React.FC = () => {
   const { t } = useLanguage();
+  const rowRef = useRef<HTMLDivElement>(null);
   const [streak, setStreak] = useState(0);
+
+  useGsapReveal(rowRef, '[data-gsap-card]', { onScroll: true, y: 16, stagger: 0.06 });
   const [problemsSolved, setProblemsSolved] = useState(0);
   const [cardsDue, setCardsDue] = useState(0);
   const [cardsSaved, setCardsSaved] = useState(0);
@@ -65,6 +69,7 @@ export const StatsRow: React.FC = () => {
 
   return (
     <div
+      ref={rowRef}
       style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
@@ -77,6 +82,7 @@ export const StatsRow: React.FC = () => {
         return (
           <div
             key={s.label}
+            data-gsap-card
             className="card"
             style={{
               display: 'flex',

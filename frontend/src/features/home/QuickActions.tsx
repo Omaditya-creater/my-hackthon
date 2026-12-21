@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useGsapReveal } from '../../motion/useGsapReveal';
 import { Calculator, HelpCircle, Activity, Layers, Volume2, ArrowRight, FileText, Globe2, Compass, CalendarCheck } from 'lucide-react';
 
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -7,6 +8,9 @@ import { useLanguage } from '../../i18n/LanguageContext';
 export const QuickActions: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useGsapReveal(gridRef, '[data-gsap-card]', { onScroll: true, y: 16, stagger: 0.045 });
 
   const actions = [
     {
@@ -78,6 +82,7 @@ export const QuickActions: React.FC = () => {
     <div style={{ margin: '2rem 0' }}>
       <h2 style={{ fontSize: '1.3rem', fontWeight: 600, marginBottom: '1rem' }}>{t('home.quick_actions', 'Quick Actions')}</h2>
       <div
+        ref={gridRef}
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
@@ -89,6 +94,7 @@ export const QuickActions: React.FC = () => {
           return (
             <div
               key={act.path}
+              data-gsap-card
               className="card card-interactive"
               role="button"
               tabIndex={0}

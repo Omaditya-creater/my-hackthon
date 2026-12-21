@@ -22,6 +22,9 @@ export default defineConfig({
           if (id.includes('node_modules/dexie')) {
             return 'vendor-storage';
           }
+          if (id.includes('node_modules/gsap') || id.includes('node_modules/lenis')) {
+            return 'vendor-motion';
+          }
           if (id.includes('indiaStatesData')) {
             return 'data-india-map';
           }

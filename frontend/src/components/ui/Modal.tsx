@@ -119,7 +119,7 @@ export const Modal: React.FC<ModalProps> = ({
             <X size={20} />
           </button>
         </div>
-        <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>{children}</div>
+        <div data-lenis-prevent style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>{children}</div>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { WelcomeBanner } from '../features/home/WelcomeBanner';
+import { useGsapReveal } from '../motion/useGsapReveal';
 import { ProfilePicker } from '../profiles/ProfilePicker';
 import { StatsRow } from '../features/home/StatsRow';
 import { WeekStrip } from '../features/home/WeekStrip';
@@ -10,6 +11,9 @@ import { Sparkles, X, CheckCircle2, Mic, Zap } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
   const [welcomeToast, setWelcomeToast] = useState<string | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useGsapReveal(pageRef, '[data-gsap-hero]', { y: 12, duration: 0.45, stagger: 0.065 });
 
   useEffect(() => {
     // Check if user just redirected from Login Page
@@ -30,7 +34,7 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div>
+    <div ref={pageRef}>
       {/* Post-Login Welcome Toast Banner */}
       {welcomeToast && (
         <div
@@ -76,10 +80,13 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* Main Dynamic Welcome Banner with Live Clock & Greeting */}
-      <WelcomeBanner />
+      <div data-gsap-hero>
+        <WelcomeBanner />
+      </div>
 
       {/* Double-Tap Voice Feature Card */}
       <div
+        data-gsap-hero
         className="card"
         style={{
           marginTop: '1.25rem',

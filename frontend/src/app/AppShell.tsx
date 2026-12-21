@@ -9,6 +9,11 @@ import { CaptionBar } from '../features/captions/CaptionBar';
 import { PageAssistantPrompt } from '../features/assistant/PageAssistantPrompt';
 import { MarvelBackground3D } from '../components/ui/MarvelBackground3D';
 import { AppDownloadModal } from '../components/ui/AppDownloadModal';
+import {
+  SmoothScrollProvider,
+  ScrollProgressBar,
+  useSmoothScroll,
+} from '../motion/SmoothScrollContext';
 
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'Home',
@@ -34,23 +39,24 @@ interface AppShellProps {
   isPlaying?: boolean;
 }
 
-export const AppShell: React.FC<AppShellProps> = ({
+const AppShellInner: React.FC<AppShellProps> = ({
   currentCaption = '',
   isPlaying = false,
 }) => {
   const location = useLocation();
   const { announcePolite } = useAnnounce();
+  const { scrollToTop, pause, resume } = useSmoothScroll();
   const [navOpen, setNavOpen] = useState(false);
   const [isDownloadOpen, setIsDownloadOpen] = useState(false);
   const drawerTriggerRef = useRef<HTMLElement | null>(null);
 
-  // Reset scroll position, update document title, and announce route transitions
+  // Reset Lenis/window scroll, update document title, and announce route transitions
   useEffect(() => {
     const pageTitle = ROUTE_TITLES[location.pathname] ?? 'Study Workspace';
     document.title = `${pageTitle} · Neurobridge`;
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    scrollToTop(true);
     announcePolite(`Navigated to ${pageTitle}`);
-  }, [location.pathname, announcePolite]);
+  }, [location.pathname, announcePolite, scrollToTop]);
 
   // Close drawer cleanly and restore focus if closed after being open
   const closeDrawer = () => {
@@ -78,21 +84,26 @@ export const AppShell: React.FC<AppShellProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [navOpen]);
 
-  // Lock background scroll when drawer is open
+  // Lock background scroll & pause Lenis when drawer is open
   useEffect(() => {
     if (navOpen) {
       document.body.style.overflow = 'hidden';
+      pause();
     } else {
       document.body.style.overflow = '';
+      resume();
     }
     return () => {
       document.body.style.overflow = '';
+      resume();
     };
-  }, [navOpen]);
+  }, [navOpen, pause, resume]);
 
   return (
     <div className="app-container" style={{ position: 'relative', overflowX: 'hidden' }}>
-      {/* 3D Marvel Cinematic Universe Luminous Background Engine for all main interfaces */}
+      <ScrollProgressBar />
+
+      {/* Calm ambient backdrop for main study workspaces */}
       <MarvelBackground3D variant="main" />
 
       <SkipLinks />
@@ -156,3 +167,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   );
 };
 
+export const AppShell: React.FC<AppShellProps> = (props) => (
+  <SmoothScrollProvider>
+    <AppShellInner {...props} />
+  </SmoothScrollProvider>
+);

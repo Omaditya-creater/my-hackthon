@@ -67,6 +67,7 @@ export const SideNav: React.FC<SideNavProps> = ({ onItemClick, onClose, onOpenDo
     <nav
       role="navigation"
       aria-label="Main Navigation"
+      data-lenis-prevent
       style={{
         width: '100%',
         height: '100%',
