@@ -1,5 +1,4 @@
 import React from 'react';
-import { CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
 import type { VerificationResult } from '../../math/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { MarvelAvatar } from '../../components/ui/MarvelAvatar';
@@ -21,26 +20,24 @@ export const CheckedStatus: React.FC<CheckedStatusProps> = ({ verification }) =>
         padding: '0.875rem 1.25rem',
         borderRadius: 'var(--radius-md)',
         background: isVerified
-          ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(56, 189, 248, 0.12) 100%)'
+          ? 'var(--status-success-subtle)'
           : 'var(--status-warning-subtle)',
-        border: `1.5px solid ${isVerified ? 'rgba(56, 189, 248, 0.5)' : 'rgba(245, 158, 11, 0.4)'}`,
-        boxShadow: isVerified
-          ? '0 4px 16px rgba(16, 185, 129, 0.2), 0 0 14px rgba(56, 189, 248, 0.2)'
-          : 'none',
+        border: `1px solid ${isVerified ? 'rgba(16, 185, 129, 0.35)' : 'rgba(245, 158, 11, 0.35)'}`,
+        boxShadow: 'none',
         margin: '1rem 0',
       }}
     >
       <div style={{ flexShrink: 0 }}>
         {isVerified ? (
-          <MarvelAvatar hero="cap" size="md" title="Vibranium Verified Proof (Captain America Shield)" />
+          <MarvelAvatar hero="cap" size="md" glow={false} title="Vibranium Verified Proof (Captain America Shield)" />
         ) : (
-          <MarvelAvatar hero="ironman" size="md" title="Pending Verification" />
+          <MarvelAvatar hero="ironman" size="md" glow={false} title="Pending Verification" />
         )}
       </div>
       <div>
         <div
           style={{
-            fontWeight: 700,
+            fontWeight: 600,
             fontSize: '0.95rem',
             color: isVerified ? 'var(--status-success)' : 'var(--status-warning)',
             display: 'flex',

@@ -19,10 +19,11 @@ export const isLocalhost = (): boolean => {
 
 export const getBackendBaseUrl = (): string => {
   // 1. Build-time Vite Environment Variable (Set in Vercel project Settings or .env)
-  const envUrl = (
+  const rawEnvUrl = (
     (typeof import.meta !== 'undefined' && import.meta.env && (import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL)) ||
     ''
   ).trim();
+  const envUrl = rawEnvUrl.replace(/\/+$/, '') === 'https://my-hackthon.onrender.com' ? '' : rawEnvUrl;
 
   if (envUrl) {
     return envUrl.replace(/\/+$/, '');

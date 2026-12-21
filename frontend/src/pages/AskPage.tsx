@@ -435,7 +435,7 @@ export const AskPage: React.FC = () => {
                   <span>
                     {isDevelopingQuestion
                       ? t('ask.develop_btn_analyzing', 'Developing Question...')
-                      : t('ask.develop_btn', '✨ Develop Question')}
+                      : t('ask.develop_btn', 'Develop Question')}
                   </span>
                 </button>
 
@@ -451,7 +451,7 @@ export const AskPage: React.FC = () => {
                   aria-expanded={showKeypad}
                 >
                   <Keyboard size={14} />
-                  <span>{t('cards.toggle_keypad', '⌨️ Easy Keypad & Symbols')}</span>
+                  <span>{t('cards.toggle_keypad', 'Easy Keypad & Symbols')}</span>
                 </button>
 
                 {question && (

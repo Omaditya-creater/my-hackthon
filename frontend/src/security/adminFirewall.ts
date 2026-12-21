@@ -475,9 +475,14 @@ export const unblockIp = (ipToUnblock: string): void => {
 
   // Sync with backend API if online
   try {
+    const session = getAdminSession();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (session?.token) {
+      headers['X-Admin-Token'] = session.token;
+    }
     fetch(getApiUrl('/api/v1/admin/firewall/unblock-ip'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ ip: ipToUnblock }),
     }).catch(() => {});
   } catch {}
@@ -502,9 +507,14 @@ export const blockIp = (ipToBlock: string, reason = 'Quarantined by Administrato
 
   // Sync with backend API if online
   try {
+    const session = getAdminSession();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (session?.token) {
+      headers['X-Admin-Token'] = session.token;
+    }
     fetch(getApiUrl('/api/v1/admin/firewall/block-ip'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ ip: ipToBlock }),
     }).catch(() => {});
   } catch {}
@@ -574,7 +584,7 @@ export const checkFirewallPass = (path: string): { allowed: boolean; reason?: st
 
   // Strict User Role Isolation: Intercept non-admin/student accounts attempting admin traversal
   try {
-    const rawAuth = localStorage.getItem('neurobridge_current_auth_user');
+    const rawAuth = localStorage.getItem('neurobridge_user') || localStorage.getItem('neurobridge_current_auth_user');
     if (rawAuth) {
       const authUser = JSON.parse(rawAuth);
       if (authUser && authUser.role && authUser.role !== 'admin') {

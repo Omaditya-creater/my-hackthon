@@ -308,7 +308,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           </div>
 
           {/* Dates Row */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.25rem' }}>
+          <div className="responsive-2col" style={{ marginBottom: '1.25rem' }}>
             <div>
               <label
                 htmlFor="task-start-date"
@@ -370,7 +370,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           </div>
 
           {/* Priority & Category Row */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.25rem' }}>
+          <div className="responsive-2col" style={{ marginBottom: '1.25rem' }}>
             <div>
               <label
                 htmlFor="task-priority-select"

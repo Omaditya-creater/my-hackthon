@@ -28,17 +28,40 @@ export const GraphSoundPage: React.FC = () => {
     }
   }, [location.state]);
 
-  // Safe function evaluation over domain [-5, 5]
+  // Safe function evaluation over domain [-6, 6]
   const evaluateF = (x: number): number => {
     try {
-      let expr = funcInput.replace(/\s+/g, '').replace(/x\^2/g, `(${x}*${x})`).replace(/x²/g, `(${x}*${x})`);
-      expr = expr.replace(/sin\(x\)/g, `${Math.sin(x)}`);
-      expr = expr.replace(/cos\(x\)/g, `${Math.cos(x)}`);
-      expr = expr.replace(/x/g, `(${x})`);
+      let expr = funcInput
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/²/g, '^2')
+        .replace(/³/g, '^3')
+        .replace(/π/g, 'pi')
+        // Implicit multiplication: 2x -> 2*x, 2( -> 2*(, x( -> x*(, )x -> )*x
+        .replace(/(\d)(x|\()/g, '$1*$2')
+        .replace(/(x|\))(\d)/g, '$1*$2')
+        .replace(/\)\(/g, ')*(')
+        .replace(/\bpi\b/g, `(${Math.PI})`)
+        .replace(/\be\b/g, `(${Math.E})`)
+        .replace(/sin\(/g, 'Math.sin(')
+        .replace(/cos\(/g, 'Math.cos(')
+        .replace(/tan\(/g, 'Math.tan(')
+        .replace(/sqrt\(/g, 'Math.sqrt(')
+        .replace(/abs\(/g, 'Math.abs(')
+        .replace(/log\(/g, 'Math.log10(')
+        .replace(/ln\(/g, 'Math.log(')
+        .replace(/\bx\b/g, `(${x})`)
+        .replace(/\^/g, '**');
 
-      // Safe arithmetic evaluator
+      // Allow only safe arithmetic + Math.* calls
+      const stripped = expr.replace(/Math\.(sin|cos|tan|sqrt|abs|log10|log)/g, '');
+      if (!/^[0-9eE+\-*/().*\s]+$/.test(stripped)) {
+        return 0;
+      }
+
       const res = Function(`"use strict"; return (${expr})`)();
-      return typeof res === 'number' && !isNaN(res) ? res : 0;
+      return typeof res === 'number' && Number.isFinite(res) ? res : 0;
     } catch {
       return 0;
     }
@@ -87,6 +110,9 @@ export const GraphSoundPage: React.FC = () => {
     const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioContextClass) return;
 
+    if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+      audioCtxRef.current.close().catch(() => {});
+    }
     const ctx = new AudioContextClass();
     audioCtxRef.current = ctx;
 
@@ -137,8 +163,8 @@ export const GraphSoundPage: React.FC = () => {
   useEffect(() => {
     return () => {
       stopAudio();
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close();
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        audioCtxRef.current.close().catch(() => {});
       }
     };
   }, []);

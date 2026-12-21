@@ -6,7 +6,7 @@ import { WeekStrip } from '../features/home/WeekStrip';
 import { QuickActions } from '../features/home/QuickActions';
 import { PrivacyNote } from '../features/home/PrivacyNote';
 import { StudyPlannerWidget } from '../features/planner/StudyPlannerWidget';
-import { Sparkles, X, CheckCircle2, Mic, Zap, Volume2 } from 'lucide-react';
+import { Sparkles, X, CheckCircle2, Mic, Zap } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
   const [welcomeToast, setWelcomeToast] = useState<string | null>(null);
@@ -78,94 +78,68 @@ export const HomePage: React.FC = () => {
       {/* Main Dynamic Welcome Banner with Live Clock & Greeting */}
       <WelcomeBanner />
 
-      {/* Double-Tap Voice Feature Notification Card */}
+      {/* Double-Tap Voice Feature Card */}
       <div
+        className="card"
         style={{
           marginTop: '1.25rem',
           marginBottom: '1.5rem',
           padding: '1rem 1.25rem',
-          borderRadius: '16px',
-          background: 'linear-gradient(135deg, rgba(8, 14, 28, 0.8) 0%, rgba(15, 23, 42, 0.85) 100%)',
-          border: '1px solid rgba(56, 189, 248, 0.35)',
-          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(56, 189, 248, 0.1)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '1rem',
-          backdropFilter: 'blur(12px)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', minWidth: 0, flex: '1 1 280px' }}>
           <div
             style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '50%',
-              backgroundColor: 'rgba(56, 189, 248, 0.15)',
-              border: '1.5px solid rgba(56, 189, 248, 0.5)',
+              width: '40px',
+              height: '40px',
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--bg-elevated)',
+              border: '1px solid var(--border-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 0 15px rgba(56, 189, 248, 0.3)',
               flexShrink: 0,
             }}
           >
-            <Mic size={22} color="#38bdf8" />
+            <Mic size={18} strokeWidth={1.75} color="var(--accent-primary)" />
           </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#f8fafc', letterSpacing: '0.01em' }}>
-                Double-Tap Voice Access Active
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                Double-Tap Voice Access
               </span>
               <span
                 style={{
                   fontSize: '0.72rem',
-                  fontWeight: 700,
-                  padding: '2px 8px',
-                  borderRadius: '9999px',
-                  backgroundColor: 'rgba(16, 185, 129, 0.18)',
-                  color: '#34d399',
-                  border: '1px solid rgba(16, 185, 129, 0.35)',
+                  fontWeight: 500,
+                  color: 'var(--status-success)',
+                  fontFamily: 'var(--font-mono)',
                 }}
               >
-                ● Gesture Live
+                Ready
               </span>
             </div>
-            <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.8rem', color: '#94a3b8', lineHeight: 1.4 }}>
-              Double-tap anywhere on your screen or interface (or double-click with mouse) to instantly unlock the voice assistant & speak your questions.
+            <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+              Double-tap anywhere on the screen or double-click to activate the voice reader and spoken commands
             </p>
           </div>
         </div>
 
         <button
           type="button"
+          className="btn btn-outline btn-sm"
           onClick={handleTestDoubleTapVoice}
           style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '8px 16px',
-            borderRadius: '9999px',
-            backgroundColor: 'rgba(56, 189, 248, 0.12)',
-            border: '1px solid rgba(56, 189, 248, 0.45)',
-            color: '#38bdf8',
-            fontWeight: 700,
-            fontSize: '0.82rem',
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            boxShadow: '0 0 12px rgba(56, 189, 248, 0.2)',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(56, 189, 248, 0.25)';
-            e.currentTarget.style.boxShadow = '0 0 20px rgba(56, 189, 248, 0.4)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(56, 189, 248, 0.12)';
-            e.currentTarget.style.boxShadow = '0 0 12px rgba(56, 189, 248, 0.2)';
+            borderColor: 'var(--border-medium)',
+            gap: '6px',
           }}
         >
-          <Zap size={15} color="#38bdf8" />
+          <Zap size={15} color="var(--accent-primary)" />
           <span>Activate Voice Access</span>
         </button>
       </div>

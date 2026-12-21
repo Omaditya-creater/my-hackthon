@@ -6,6 +6,7 @@ import { SkipLinks } from '../accessibility/SkipLinks';
 import { CaptionBar } from '../features/captions/CaptionBar';
 import { PageAssistantPrompt, AssistantPageBanner } from '../features/assistant/PageAssistantPrompt';
 import { MarvelBackground3D } from '../components/ui/MarvelBackground3D';
+import { AppDownloadModal } from '../components/ui/AppDownloadModal';
 
 interface AppShellProps {
   currentCaption?: string;
@@ -17,6 +18,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   isPlaying = false,
 }) => {
   const [navOpen, setNavOpen] = useState(false);
+  const [isDownloadOpen, setIsDownloadOpen] = useState(false);
 
   // Accessible keyboard listener: ESC closes navigation drawer
   useEffect(() => {
@@ -69,6 +71,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <SideNav
           onItemClick={() => setNavOpen(false)}
           onClose={() => setNavOpen(false)}
+          onOpenDownload={() => setIsDownloadOpen(true)}
         />
       </aside>
 
@@ -96,6 +99,10 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       <CaptionBar currentCaption={currentCaption} isPlaying={isPlaying} />
       <PageAssistantPrompt />
+      <AppDownloadModal
+        isOpen={isDownloadOpen}
+        onClose={() => setIsDownloadOpen(false)}
+      />
     </div>
   );
 };

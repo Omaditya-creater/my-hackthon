@@ -192,8 +192,8 @@ Reply strictly with a JSON object matching this schema:
         fact_ids = [f.id for f in matched_facts]
         facts_block = fact_retriever.format_facts_block(matched_facts)
 
-        # 5. Check Cache
-        cache_key = ai_cache.compute_key(req.question, req.level, model_name, fact_ids)
+        # 5. Check Cache (scoped by language so Hindi/Odia/English never collide)
+        cache_key = ai_cache.compute_key(req.question, req.level, model_name, fact_ids, language=req.language)
         cached_item = ai_cache.get(cache_key)
         if cached_item:
             latency = (time.time() - start_time) * 1000

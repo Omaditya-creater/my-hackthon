@@ -133,3 +133,27 @@ def test_demo_otp_one_minute_validity_and_single_use():
     assert data2["status"] == "success"
     assert data2["expires_in_seconds"] == 60
     assert data2["is_demo"] is True
+
+
+def test_brevo_http_error_extracts_detailed_message(monkeypatch):
+    import io
+    import urllib.error
+    from unittest.mock import patch
+    from backend.app.services.email.email_service import email_service
+
+    body = io.BytesIO(b'{"message":"We have detected you are using an unrecognised IP address","code":"unauthorized"}')
+    http_err = urllib.error.HTTPError(
+        url="https://api.brevo.com/v3/smtp/email",
+        code=401,
+        msg="Unauthorized",
+        hdrs=None,
+        fp=body,
+    )
+
+    monkeypatch.setattr(email_service, "brevo_api_key", "test-brevo-key")
+    with patch("urllib.request.urlopen", side_effect=http_err):
+        res = email_service.send_via_brevo("student@gmail.com", "student", "123456")
+
+    assert res["success"] is False
+    assert "401" in res["error"]
+    assert "unrecognised IP address" in res["error"]

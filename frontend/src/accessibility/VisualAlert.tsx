@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { CheckCircle2, AlertCircle, Info, Bell, X } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Bell, X } from 'lucide-react';
 
 export interface VisualNotification {
   id: string;

@@ -1,4 +1,4 @@
-import { db, type AppSetting } from './db';
+import { db } from './db';
 
 export interface AccessibilityModes {
   captions: boolean;

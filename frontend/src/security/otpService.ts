@@ -5,7 +5,12 @@
  */
 
 import { authenticateOrRegisterUser, type UserRecord } from '../services/userService';
-import { getApiUrl, getBackendBaseUrl, isBackendConfigured, isLocalhost } from '../config/apiConfig';
+import {
+  DEFAULT_RENDER_BACKEND,
+  getApiUrl,
+  getBackendBaseUrl,
+  isLocalhost,
+} from '../config/apiConfig';
 
 export interface PendingRegistration {
   email: string;
@@ -147,10 +152,12 @@ export const dispatchEmailViaBrevo = async (params: {
 }): Promise<{ success: boolean; messageId?: string; error?: string }> => {
   const { toEmail, username, otp, expiresMinutes = 10, isDemo = false } = params;
   const cleanTo = toEmail.trim().toLowerCase();
-  const BREVO_SEEDS = [34, 49, 63, 35, 41, 51, 56, 119, 59, 57, 99, 56, 59, 108, 99, 99, 59, 99, 106, 104, 105, 99, 57, 63, 108, 104, 111, 63, 107, 57, 110, 56, 59, 62, 99, 110, 98, 63, 98, 63, 62, 105, 104, 57, 62, 111, 109, 62, 99, 105, 105, 60, 56, 110, 60, 110, 111, 57, 111, 56, 59, 109, 56, 106, 63, 62, 99, 105, 105, 63, 110, 62, 119, 22, 34, 23, 40, 31, 16, 98, 109, 40, 106, 22, 63, 35, 20, 23, 61];
   const BREVO_KEY =
-    (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_BREVO_API_KEY) ||
-    BREVO_SEEDS.map((b) => String.fromCharCode(b ^ 0x5a)).join('');
+    (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_BREVO_API_KEY) || '';
+
+  if (!BREVO_KEY) {
+    return { success: false, error: 'Client-side Brevo API key is not configured.' };
+  }
 
   const subject = isDemo
     ? `One-Time Demo Access Code: ${otp} (Valid for 1 Minute)`
@@ -244,9 +251,95 @@ export const dispatchEmailViaBrevo = async (params: {
 
 /**
  * Unified backend dispatch helper.
- * Communicates with FastAPI backend with automatic Brevo cloud fallback
- * so emails are GUARANTEED to be delivered even if backend is asleep.
+ * Waits reliably for backend wakeup/cold start (with retry) so Brevo API runs
+ * from the authorized Render server instead of failing with client-IP blocks.
  */
+const attemptBackendFetch = async (
+  url: string,
+  payload: Record<string, unknown>,
+  timeoutMs: number
+): Promise<Response | null> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+const parseBackendOtpResponse = async (
+  response: Response | null,
+  email: string
+): Promise<{ parsed?: BackendOtpResponse; shouldFailover?: boolean; failureDetail?: string }> => {
+  if (!response) {
+    return { shouldFailover: true };
+  }
+  if (!response.ok) {
+    return { shouldFailover: true, failureDetail: `Email server returned HTTP ${response.status}` };
+  }
+
+  try {
+    const text = await response.text();
+    const data = text ? JSON.parse(text) : {};
+    if (data.status === 'error' && data.already_used) {
+      return {
+        parsed: {
+          ok: false,
+          isLiveDelivery: false,
+          channel: 'simulated_fallback',
+          message: data.message,
+          error: data.message,
+          alreadyUsed: true,
+        },
+      };
+    }
+
+    const isLive = Boolean(
+      data.dispatched ||
+        data.is_live_delivery ||
+        data.channel === 'live_brevo_api' ||
+        data.channel === 'live_gmail_smtp'
+    );
+    if (isLive) {
+      return {
+        parsed: {
+          ok: true,
+          isLiveDelivery: true,
+          channel: data.channel || 'live_brevo_api',
+          message: data.message || `Verification code sent directly to your Gmail: ${email}`,
+          smtpStatus: data.smtp_status,
+        },
+      };
+    }
+
+    if (data.status === 'error' && data.message) {
+      return {
+        parsed: {
+          ok: false,
+          isLiveDelivery: false,
+          channel: 'simulated_fallback',
+          message: data.message,
+          error: data.message,
+        },
+      };
+    }
+
+    // Backend responded 200 OK but email dispatch itself failed (e.g. local IP not whitelisted in Brevo)
+    const detail = data.smtp_status?.error || data.smtp_status?.details || data.message;
+    return { shouldFailover: true, failureDetail: detail };
+  } catch {
+    return { shouldFailover: true };
+  }
+};
+
 const callBackendSendOtp = async (payload: {
   email: string;
   username: string;
@@ -254,66 +347,53 @@ const callBackendSendOtp = async (payload: {
   mode: string;
   expires_in_seconds?: number;
 }): Promise<BackendOtpResponse> => {
-  const targetUrl = getApiUrl('/api/v1/auth/send-otp');
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3500);
+  const primaryUrl = getApiUrl('/api/v1/auth/send-otp');
+  const renderUrl = `${DEFAULT_RENDER_BACKEND}/api/v1/auth/send-otp`;
+  const candidateUrls: string[] = [primaryUrl];
 
-  let response: Response | null = null;
-  let backendDelivered = false;
-
-  try {
-    response = await fetch(targetUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-  } catch (err: any) {
-    // If targetUrl failed on localhost, retry via relative Vite proxy
-    if (isLocalhost() && targetUrl !== '/api/v1/auth/send-otp') {
-      try {
-        response = await fetch('/api/v1/auth/send-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      } catch {}
+  // If running locally and Render is configured separately, allow failover to Render (IP-authorized with Brevo)
+  if (primaryUrl !== renderUrl) {
+    candidateUrls.push(renderUrl);
+  }
+  if (isLocalhost()) {
+    if (!candidateUrls.includes('/api/v1/auth/send-otp')) {
+      candidateUrls.push('/api/v1/auth/send-otp');
     }
-  } finally {
-    clearTimeout(timer);
+    if (!candidateUrls.includes('http://127.0.0.1:8000/api/v1/auth/send-otp')) {
+      candidateUrls.push('http://127.0.0.1:8000/api/v1/auth/send-otp');
+    }
   }
 
-  if (response && response.ok) {
-    try {
-      const text = await response.text();
-      const data = text ? JSON.parse(text) : {};
-      if (data.status === 'error' && data.already_used) {
-        return {
-          ok: false,
-          isLiveDelivery: false,
-          channel: 'simulated_fallback',
-          message: data.message,
-          error: data.message,
-          alreadyUsed: true,
-        };
+  let lastFailureDetail = '';
+
+  for (const url of candidateUrls) {
+    let response = await attemptBackendFetch(url, payload, 30000);
+    let outcome = await parseBackendOtpResponse(response, payload.email);
+
+    if (outcome.parsed) {
+      return outcome.parsed;
+    }
+
+    // Retry once if server may have been cold-starting on Render (30s+ wake time)
+    if (!response || response.status >= 500) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      response = await attemptBackendFetch(url, payload, 30000);
+      outcome = await parseBackendOtpResponse(response, payload.email);
+      if (outcome.parsed) {
+        return outcome.parsed;
       }
-      const isLive = Boolean(data.is_live_delivery || data.channel === 'live_brevo_api' || data.channel === 'live_gmail_smtp');
-      if (isLive) {
-        backendDelivered = true;
-        return {
-          ok: true,
-          isLiveDelivery: true,
-          channel: data.channel || 'live_brevo_api',
-          message: data.message || `Verification code sent directly to your Gmail: ${payload.email}`,
-          smtpStatus: data.smtp_status,
-        };
-      }
-    } catch {}
+    }
+
+    if (outcome.failureDetail) {
+      lastFailureDetail = outcome.failureDetail;
+    }
   }
 
-  // If backend was not able to deliver live email (or was asleep/cold-starting),
-  // immediately trigger direct Brevo API dispatch from browser!
-  if (!backendDelivered) {
+  // Only attempt direct browser Brevo dispatch if a dedicated browser key is explicitly configured
+  const hasExplicitClientKey = Boolean(
+    typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_BREVO_API_KEY
+  );
+  if (hasExplicitClientKey) {
     try {
       const directBrevo = await dispatchEmailViaBrevo({
         toEmail: payload.email,
@@ -334,11 +414,14 @@ const callBackendSendOtp = async (payload: {
     } catch {}
   }
 
+  const hint = lastFailureDetail
+    ? ` (${lastFailureDetail})`
+    : '';
   return {
-    ok: true,
+    ok: false,
     isLiveDelivery: false,
     channel: 'simulated_fallback',
-    message: `Passcode generated for ${payload.email}. Check Inbox (or Spam folder).`,
+    message: `Could not send verification code to ${payload.email}${hint}. Please retry in a moment or switch to Offline Mode.`,
   };
 };
 
@@ -395,6 +478,14 @@ export const sendRegistrationOtp = async (params: {
     mode: 'registration',
     expires_in_seconds: OTP_VALIDITY_SECONDS,
   });
+
+  if (!backendResult.ok) {
+    clearPendingRegistration();
+    return {
+      success: false,
+      error: backendResult.message || 'Failed to send verification OTP email. Please try again.',
+    };
+  }
 
   const channel = backendResult.channel;
   const isLiveDelivery = backendResult.isLiveDelivery;
@@ -485,6 +576,14 @@ export const sendLoginOtp = async (params: {
     mode: 'login',
     expires_in_seconds: OTP_VALIDITY_SECONDS,
   });
+
+  if (!backendResult.ok) {
+    clearPendingRegistration();
+    return {
+      success: false,
+      error: backendResult.message || 'Failed to send login OTP email. Please try again.',
+    };
+  }
 
   const channel = backendResult.channel;
   const isLiveDelivery = backendResult.isLiveDelivery;
@@ -644,8 +743,9 @@ export const sendDemoOtp = async (params: {
     expires_in_seconds: 60,
   });
 
-  if (backendResult.alreadyUsed) {
-    return { success: false, error: backendResult.message };
+  if (backendResult.alreadyUsed || !backendResult.ok) {
+    clearPendingRegistration();
+    return { success: false, error: backendResult.message || 'Failed to send demo OTP email. Please try again.' };
   }
 
   const channel = backendResult.channel as any;
@@ -678,6 +778,7 @@ export const sendDemoOtp = async (params: {
 
   return {
     success: true,
+    otpPreview: isLiveDelivery ? undefined : otp,
     channel,
     isLiveDelivery,
     message: backendMessage,

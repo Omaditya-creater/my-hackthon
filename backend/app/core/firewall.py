@@ -236,7 +236,10 @@ class FirewallMiddleware(BaseHTTPMiddleware):
             "default-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:; "
             "img-src 'self' https: data: blob:; "
             "font-src 'self' https: data:; "
-            "connect-src 'self' https: wss:;"
+            "connect-src 'self' https: wss:; "
+            "object-src 'none'; "
+            "base-uri 'self'; "
+            "frame-ancestors 'self';"
         )
 
         return response

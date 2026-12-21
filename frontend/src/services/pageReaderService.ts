@@ -324,9 +324,10 @@ class PageReaderService {
       };
 
       utterance.onerror = (e) => {
-        if (e.error !== 'canceled' && e.error !== 'interrupted') {
-          console.warn('Utterance error:', e.error);
+        if (e.error === 'canceled' || e.error === 'interrupted') {
+          return;
         }
+        console.warn('Utterance error:', e.error);
         if (this.isActive && !this.isPaused) {
           this.currentIndex++;
           this.notify();

@@ -470,6 +470,17 @@ export const authenticateOrRegisterUser = (params: AuthenticateUserParams): {
         emailVerified: true,
       };
 
+      setCurrentAuthUser({
+        id: adminUser.id,
+        username: adminUser.username,
+        name: adminUser.name,
+        email: adminUser.email,
+        role: adminUser.role,
+        avatar: adminUser.avatar,
+        loggedInAt: new Date().toISOString(),
+        provider: provider || 'Admin Portal',
+      });
+
       addAuditLog('Master Administrator AOG authenticated via login portal', 'AOG', 'Auth System', 'info');
       return { success: true, user: adminUser };
     } else {

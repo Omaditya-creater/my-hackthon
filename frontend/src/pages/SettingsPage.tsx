@@ -8,6 +8,7 @@ import { deleteAllLocalData } from '../storage/exportImport';
 import { Modal } from '../components/ui/Modal';
 import { useLanguage } from '../i18n/LanguageContext';
 import { DEFAULT_OPENROUTER_KEY, DEFAULT_OPENROUTER_MODEL } from '../ai/llmClient';
+import { VERIFIED_FACTS } from '../ai/facts/factPack';
 import {
   Settings,
   Eye,
@@ -290,7 +291,7 @@ export const SettingsPage: React.FC = () => {
             <Cpu size={20} color="var(--accent-primary)" />
             <h2 style={{ fontSize: '1.2rem' }}>AI Engine & Scalability Settings</h2>
           </div>
-          <span className="badge badge-success">RAG Fact Pack: 10 Verified Facts Active</span>
+          <span className="badge badge-success">RAG Fact Pack: {VERIFIED_FACTS.length} Verified Facts Active</span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', maxWidth: '650px' }}>

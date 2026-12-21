@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from starlette.responses import FileResponse
+from starlette.responses import FileResponse, JSONResponse
 from pathlib import Path
 import os
 from backend.app.core.config import settings
@@ -78,8 +78,8 @@ if dist_dir:
 
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
-        if full_path.startswith("api/") or full_path.startswith("api"):
-            return {"error": "API route not found"}
+        if full_path.startswith("api/") or full_path == "api":
+            return JSONResponse(status_code=404, content={"error": "API route not found"})
         target = dist_dir / full_path
         if target.exists() and target.is_file():
             if target.suffix == ".html":

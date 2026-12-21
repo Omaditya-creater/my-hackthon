@@ -26,6 +26,8 @@ export const WeekStrip: React.FC = () => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '0.5rem',
           marginBottom: '1rem',
         }}
       >
@@ -38,16 +40,10 @@ export const WeekStrip: React.FC = () => {
         </span>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(7, 1fr)',
-          gap: '0.5rem',
-        }}
-      >
-        {weekDays.map((day, idx) => (
+      <div className="week-strip-grid">
+        {weekDays.map((day) => (
           <div
-            key={idx}
+            key={day.dateStr}
             style={{
               display: 'flex',
               flexDirection: 'column',

@@ -24,7 +24,7 @@ export const LanguageSelect: React.FC = () => {
       }}
     >
       <Globe size={16} color="var(--text-secondary)" />
-      <label htmlFor="language-selector" className="sr-only" style={{ display: 'none' }}>
+      <label htmlFor="language-selector" className="sr-only">
         Select Language
       </label>
       <select

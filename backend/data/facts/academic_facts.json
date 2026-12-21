@@ -115,6 +115,22 @@
     "valid_until": null
   },
   {
+    "id": "geography-0003",
+    "category": "geography",
+    "question_variants": [
+      "What is the capital of India?",
+      "Capital of India",
+      "Which city is the capital of India?",
+      "Is Mumbai the capital of India?",
+      "Bharat ki rajdhani kya hai"
+    ],
+    "answer": "New Delhi is the capital of India.",
+    "details": "New Delhi (within the National Capital Territory of Delhi) was inaugurated as the capital of India in 1931 after replacing Calcutta (Kolkata) in 1911. Mumbai is India's financial capital, not the national capital.",
+    "source": "National Portal of India (india.gov.in) · Survey of India",
+    "verified_on": "2026-10-11",
+    "valid_until": null
+  },
+  {
     "id": "history-0001",
     "category": "history",
     "question_variants": [

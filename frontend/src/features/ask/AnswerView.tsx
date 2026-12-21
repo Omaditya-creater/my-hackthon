@@ -66,6 +66,7 @@ export const AnswerView: React.FC<AnswerViewProps> = ({
 
   useEffect(() => {
     setActiveResult(result);
+    setSatisfactionState(result.is_deep_researched ? 'satisfied' : 'unanswered');
   }, [result]);
 
   const [isFlagged, setIsFlagged] = useState(false);
@@ -114,8 +115,8 @@ export const AnswerView: React.FC<AnswerViewProps> = ({
     try {
       await addFlashcard({
         front: question,
-        back: result.answer,
-        category: result.kind === 'gk' ? 'GENERAL KNOWLEDGE' : 'ACADEMIC CONCEPT',
+        back: activeResult.answer,
+        category: activeResult.kind === 'gk' ? 'GENERAL KNOWLEDGE' : 'ACADEMIC CONCEPT',
       });
       setSavedCard(true);
       announcePolite('Saved question and answer as a flashcard.');
@@ -199,12 +200,12 @@ export const AnswerView: React.FC<AnswerViewProps> = ({
   }
 
   const confidenceBadge =
-    result.confidence === 'high' ? (
+    activeResult.confidence === 'high' ? (
       <span className="badge badge-success" title="High confidence: stable, verified fact" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
         <MarvelAvatar hero="cap" size="xs" />
         {t('ask.confidence', 'Confidence')}: {t('common.high', 'High')}
       </span>
-    ) : result.confidence === 'medium' ? (
+    ) : activeResult.confidence === 'medium' ? (
       <span className="badge badge-warning" title="Medium confidence: numbers/dates may vary by source" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
         <MarvelAvatar hero="ironman" size="xs" />
         {t('ask.confidence', 'Confidence')}: {t('common.medium', 'Medium')}
@@ -229,8 +230,8 @@ export const AnswerView: React.FC<AnswerViewProps> = ({
       style={{
         padding: '1.75rem',
         marginTop: '1.5rem',
-        border: result.is_deep_researched ? '1px solid rgba(56, 189, 248, 0.4)' : undefined,
-        boxShadow: result.is_deep_researched ? '0 0 20px rgba(56, 189, 248, 0.15)' : undefined,
+        border: activeResult.is_deep_researched ? '1px solid rgba(56, 189, 248, 0.4)' : undefined,
+        boxShadow: activeResult.is_deep_researched ? '0 0 20px rgba(56, 189, 248, 0.15)' : undefined,
       }}
     >
       {/* Header bar with Level, Badges, Re-Researched indicator, Actions */}
@@ -252,7 +253,7 @@ export const AnswerView: React.FC<AnswerViewProps> = ({
             {t('ask.level_prefix', 'Level')} {level}
           </span>
           {confidenceBadge}
-          {result.is_deep_researched && (
+          {activeResult.is_deep_researched && (
             <span
               className="badge"
               style={{
@@ -269,12 +270,12 @@ export const AnswerView: React.FC<AnswerViewProps> = ({
               {t('ask.badge_re_researched', 'Deep Re-Research (Pass 2)')}
             </span>
           )}
-          {result.time_sensitive && (
+          {activeResult.time_sensitive && (
             <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B' }}>
               <Clock size={12} style={{ marginRight: '4px' }} /> {t('ask.time_sensitive', 'Time-Sensitive')}
             </span>
           )}
-          {result.retrievedFacts && result.retrievedFacts.length > 0 && (
+          {activeResult.retrievedFacts && activeResult.retrievedFacts.length > 0 && (
             <span className="badge badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <MarvelAvatar hero="cap" size="xs" />
               {t('ask.verified_citations', 'Verified Fact Pack')}
@@ -823,15 +824,13 @@ export const AnswerView: React.FC<AnswerViewProps> = ({
 
           {showCompareDrawer && (
             <div
+              className="responsive-2col"
               style={{
                 marginTop: '0.75rem',
                 padding: '1rem',
                 background: 'var(--bg-surface)',
                 borderRadius: 'var(--radius-md)',
                 border: '1px solid var(--border-subtle)',
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '1rem',
               }}
             >
               <div style={{ padding: '0.75rem', background: 'rgba(255, 255, 255, 0.02)', borderRadius: 'var(--radius-sm)' }}>
@@ -1208,7 +1207,7 @@ export const AnswerView: React.FC<AnswerViewProps> = ({
       </div>
 
       {/* Suggested Follow-Up Question */}
-      {result.follow_up && (
+      {activeResult.follow_up && (
         <div
           style={{
             background: 'var(--bg-surface)',
@@ -1224,7 +1223,7 @@ export const AnswerView: React.FC<AnswerViewProps> = ({
           <button
             type="button"
             className="btn btn-ghost"
-            onClick={() => onAskFollowUp(result.follow_up)}
+            onClick={() => onAskFollowUp(activeResult.follow_up)}
             style={{
               justifyContent: 'flex-start',
               textAlign: 'left',
@@ -1237,7 +1236,7 @@ export const AnswerView: React.FC<AnswerViewProps> = ({
               fontWeight: 500,
             }}
           >
-            <span>👉 {result.follow_up}</span>
+            <span>👉 {activeResult.follow_up}</span>
           </button>
         </div>
       )}

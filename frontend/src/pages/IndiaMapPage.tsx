@@ -7,7 +7,7 @@ export const IndiaMapPage: React.FC = () => {
   const { t } = useLanguage();
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.5rem 1rem' }}>
+    <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 0 2rem 0' }}>
       {/* Page Header */}
       <div style={{ marginBottom: '1.75rem' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>

@@ -2,7 +2,6 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import {
   type AccessibilityModes,
   DEFAULT_MODES,
-  DEAF_HOH_MODES,
 } from './modes';
 import {
   getSetting,

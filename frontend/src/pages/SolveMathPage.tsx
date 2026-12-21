@@ -233,7 +233,7 @@ export const SolveMathPage: React.FC = () => {
             <label htmlFor="math-input" style={{ fontWeight: 600, fontSize: '0.95rem' }}>
               {t('math.input_label', 'Enter Equation or Mathematical Expression:')}
             </label>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
               <input
                 id="math-input"
                 type="text"
@@ -241,7 +241,7 @@ export const SolveMathPage: React.FC = () => {
                 value={inputVal}
                 onChange={(e) => setInputVal(e.target.value)}
                 placeholder={t('math.placeholder', 'e.g. 2x + 6 = 14, x^2 - 5x + 6 = 0, or d/dx(3x^2+5x)')}
-                style={{ fontSize: '1.1rem', fontFamily: 'var(--font-mono)' }}
+                style={{ fontSize: '1.1rem', fontFamily: 'var(--font-mono)', flex: '1 1 200px', minWidth: 0 }}
                 required
               />
 
@@ -320,7 +320,7 @@ export const SolveMathPage: React.FC = () => {
                     aria-expanded={showKeypad}
                   >
                     <Keyboard size={14} />
-                    <span>{t('math.toggle_keypad', '⌨️ Easy Keypad & Starters')}</span>
+                    <span>{t('math.toggle_keypad', 'Easy Keypad & Starters')}</span>
                   </button>
                 </div>
               </div>
@@ -334,9 +334,9 @@ export const SolveMathPage: React.FC = () => {
                   alignItems: 'center',
                 }}
               >
-                {quickMathSymbols.map((item, idx) => (
+                {quickMathSymbols.map((item) => (
                   <button
-                    key={idx}
+                    key={`${item.label}-${item.val}`}
                     type="button"
                     className="btn btn-ghost btn-sm"
                     onClick={() => handleInsertSymbol(item.val)}
@@ -373,9 +373,9 @@ export const SolveMathPage: React.FC = () => {
         {/* Quick Sample Presets */}
         <div style={{ marginTop: '1rem', display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
           <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('math.samples', 'Try example:')}</span>
-          {sampleProblems.map((sp, idx) => (
+          {sampleProblems.map((sp) => (
             <button
-              key={idx}
+              key={sp.value}
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => {

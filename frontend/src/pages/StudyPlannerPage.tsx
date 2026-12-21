@@ -102,7 +102,7 @@ export const StudyPlannerPage: React.FC = () => {
         if (perm === 'granted') {
           new Notification('Study Planner Alerts Active', {
             body: 'You will receive in-app and browser reminders for approaching study deadlines!',
-            icon: '/favicon.ico',
+            icon: '/favicon.svg',
           });
         }
       } catch (e) {

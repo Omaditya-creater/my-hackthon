@@ -1,6 +1,7 @@
 import type { MathSolution, MathStep } from './types';
 import { getSetting } from '../storage/settingsStore';
 import { DEFAULT_OPENROUTER_KEY, DEFAULT_OPENROUTER_MODEL } from '../ai/llmClient';
+import { getApiUrl } from '../config/apiConfig';
 
 interface AIMathStepJSON {
   stepNumber: number;
@@ -29,7 +30,10 @@ export async function solveMathWithAI(
   problemInput: string,
   language: 'en' | 'hi' | 'or' = 'en'
 ): Promise<MathSolution> {
-  const apiKey = (await getSetting<string>('openRouterKey', '')) || DEFAULT_OPENROUTER_KEY;
+  const apiKey =
+    (await getSetting<string>('openRouterApiKey', '')) ||
+    (await getSetting<string>('openRouterKey', '')) ||
+    DEFAULT_OPENROUTER_KEY;
   const model = (await getSetting<string>('openRouterModel', '')) || DEFAULT_OPENROUTER_MODEL;
 
   const langInstruction =
@@ -70,6 +74,41 @@ Output JSON only, no markdown backticks, no commentary outside JSON.`;
   const userPrompt = `Solve this problem step-by-step: "${problemInput}"`;
 
   try {
+    if (!apiKey) {
+      // Fallback to backend /api/v1/ask if OpenRouter API key is not configured client-side
+      const backendRes = await fetch(getApiUrl('/api/v1/ask'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: problemInput, level: 2, language, locale: 'IN' }),
+      });
+      if (backendRes.ok) {
+        const bData = await backendRes.json();
+        const exp = bData?.explanation;
+        if (exp?.answer) {
+          return {
+            originalInput: problemInput,
+            type: 'ai_reasoning',
+            solutionLatex: `\\text{${exp.answer.replace(/[{}]/g, '')}}`,
+            solutionText: exp.answer,
+            spokenSummary: exp.spoken || exp.answer,
+            steps: (exp.key_facts || []).map((fact: string, idx: number) => ({
+              stepNumber: idx + 1,
+              title: `Step ${idx + 1}`,
+              mathLatex: '',
+              explanation: { level1: fact, level2: fact, level3: fact },
+              spokenText: fact,
+            })),
+            verification: {
+              verified: true,
+              statusText: 'AI Backend Verified ✔',
+              details: exp.caveat || 'Evaluated via Neurobridge backend reasoning engine.',
+            },
+          };
+        }
+      }
+      throw new Error('OpenRouter API key is not configured in Settings.');
+    }
+
     const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {

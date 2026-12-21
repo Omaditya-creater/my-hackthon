@@ -100,26 +100,35 @@ class FactRetriever:
                     continue
 
                 v_score = 0.0
+                is_tf_variant = "true or false" in var_clean
+                query_wants_tf = "true" in clean_q or "false" in clean_q
                 if clean_q == var_clean:
                     v_score = 100.0
-                elif len(clean_q) >= 8 and len(var_clean) >= 8 and (clean_q in var_clean or var_clean in clean_q):
-                    v_score = 80.0
-                elif len(expanded_q) >= 8 and len(var_expanded) >= 8 and (expanded_q in var_expanded or var_expanded in expanded_q):
-                    v_score = 70.0
+                elif len(clean_q) >= 8 and len(var_clean) >= 8 and (clean_q in var_clean or var_clean in clean_q) and (not is_tf_variant or query_wants_tf):
+                    length_ratio = min(len(clean_q), len(var_clean)) / max(len(clean_q), len(var_clean))
+                    v_score = 80.0 if length_ratio >= 0.55 else 55.0
+                elif len(expanded_q) >= 8 and len(var_expanded) >= 8 and (expanded_q in var_expanded or var_expanded in expanded_q) and (not is_tf_variant or query_wants_tf):
+                    length_ratio = min(len(expanded_q), len(var_expanded)) / max(len(expanded_q), len(var_expanded))
+                    v_score = 70.0 if length_ratio >= 0.55 else 50.0
                 else:
-                    # Token and stem intersection
+                    # Token and stem intersection weighted by both query coverage and variant precision
                     common_tokens = q_tokens.intersection(var_tokens)
                     common_stems = q_stems.intersection(var_stems)
                     
                     token_coverage = len(common_tokens) / len(q_tokens) if q_tokens else 0
+                    token_precision = len(common_tokens) / len(var_tokens) if var_tokens else 0
                     stem_coverage = len(common_stems) / len(q_stems) if q_stems else 0
+                    stem_precision = len(common_stems) / len(var_stems) if var_stems else 0
                     
                     if len(common_tokens) >= 2:
-                        v_score = 35.0 + (len(common_tokens) * 12.0 * token_coverage)
+                        v_score = 35.0 + (len(common_tokens) * 12.0 * token_coverage * (0.5 + 0.5 * token_precision))
                     elif len(common_stems) >= 2:
-                        v_score = 30.0 + (len(common_stems) * 10.0 * stem_coverage)
+                        v_score = 30.0 + (len(common_stems) * 10.0 * stem_coverage * (0.5 + 0.5 * stem_precision))
                     elif len(common_tokens) == 1 and len(q_tokens) <= 2:
                         v_score = 35.0
+
+                if is_tf_variant and not query_wants_tf:
+                    v_score *= 0.65
 
                 if v_score > best_variant_score:
                     best_variant_score = v_score

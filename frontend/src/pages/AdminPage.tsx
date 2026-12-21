@@ -267,8 +267,8 @@ export const AdminPage: React.FC = () => {
     const cleanId = editAdminId.trim().toLowerCase();
     const cleanPass = editAdminPass.trim();
 
-    if (!cleanId || !cleanId.includes('@')) {
-      showToast('Admin Identifier must be a valid email or security identity');
+    if (!cleanId || cleanId.length < 2) {
+      showToast('Admin Identifier must be at least 2 characters');
       return;
     }
     if (cleanPass.length < 6) {
@@ -832,7 +832,7 @@ export const AdminPage: React.FC = () => {
       </nav>
 
       {/* MAIN CONTENT BODY */}
-      <main style={{ padding: '2rem 1.75rem', maxWidth: '1360px', width: '100%', margin: '0 auto', flex: 1 }}>
+      <main style={{ padding: 'clamp(1rem, 2.5vw, 2rem) clamp(0.85rem, 2.5vw, 1.75rem)', maxWidth: '1360px', width: '100%', margin: '0 auto', flex: 1 }}>
         {/* ========================================================================= */}
         {/* TAB 1: USER DIRECTORY                                                     */}
         {/* ========================================================================= */}
@@ -1675,7 +1675,7 @@ export const AdminPage: React.FC = () => {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
                   gap: '0.85rem',
                 }}
               >
@@ -1774,7 +1774,7 @@ export const AdminPage: React.FC = () => {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
                 gap: '1.5rem',
               }}
             >

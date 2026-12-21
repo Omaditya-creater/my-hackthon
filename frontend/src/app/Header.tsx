@@ -3,8 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { PrivacyBadge } from './PrivacyBadge';
 import { LanguageSelect } from './LanguageSelect';
 import { VoiceCommandModal } from '../features/voice-command/VoiceCommandModal';
-import { Mic, Menu, LogIn, LogOut, User as UserIcon, Globe, Zap, RefreshCw, CheckCircle, Download } from 'lucide-react';
-import { useAccessibility } from '../accessibility/AccessibilityContext';
+import { Mic, Menu, LogIn, LogOut, Globe, Zap, RefreshCw, CheckCircle, Download } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { MarvelAvatar } from '../components/ui/MarvelAvatar';
 import { logoutAuthUser } from '../services/userService';
@@ -26,7 +25,6 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileNav, isNavOpen = f
   const [pendingSync, setPendingSync] = useState<number>(() => getPendingSyncCount());
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [syncToast, setSyncToast] = useState<string | null>(null);
-  const { profile } = useAccessibility();
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -90,24 +88,8 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileNav, isNavOpen = f
 
   return (
     <>
-      <header
-        role="banner"
-        style={{
-          height: 'var(--header-height)',
-          background: 'var(--bg-glass)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          borderBottom: '1px solid var(--border-subtle)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 1.5rem',
-          position: 'sticky',
-          top: 0,
-          zIndex: 800,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+      <header role="banner" className="app-header">
+        <div className="app-header-left">
           {onToggleMobileNav && (
             <button
               type="button"
@@ -138,46 +120,37 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileNav, isNavOpen = f
             </button>
           )}
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
             <img
               src="/images/login_logo.png"
               alt="Neurobridge Logo"
               style={{
                 width: '32px',
                 height: '32px',
-                borderRadius: '50%',
+                borderRadius: '8px',
                 objectFit: 'cover',
-                border: '1.5px solid #f59e0b',
-                boxShadow: '0 0 10px rgba(245, 158, 11, 0.45)',
+                flexShrink: 0,
+                border: '1px solid var(--border-medium)',
               }}
             />
-            <div>
+            <div style={{ minWidth: 0 }}>
               <span
                 style={{
                   fontFamily: 'var(--font-heading)',
-                  fontSize: '1.25rem',
-                  fontWeight: 700,
-                  letterSpacing: '-0.02em',
+                  fontSize: '1.15rem',
+                  fontWeight: 600,
+                  letterSpacing: '-0.015em',
                   color: 'var(--text-primary)',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 Neurobridge
-              </span>
-              <span
-                style={{
-                  fontSize: '0.75rem',
-                  color: 'var(--text-secondary)',
-                  marginLeft: '0.5rem',
-                  display: 'none',
-                }}
-              >
-                Make It Accessible
               </span>
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div className="app-header-actions">
           <div className="hide-on-mobile">
             <PrivacyBadge />
           </div>
@@ -191,27 +164,26 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileNav, isNavOpen = f
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '5px',
-              padding: '5px 11px',
-              borderRadius: '9999px',
-              fontSize: '0.78rem',
-              fontWeight: 700,
+              gap: '6px',
+              padding: '6px 12px',
+              borderRadius: 'var(--radius-md)',
+              fontSize: '0.8rem',
+              fontWeight: 500,
               cursor: 'pointer',
-              background: appMode === 'offline' ? 'rgba(245, 158, 11, 0.18)' : 'rgba(56, 189, 248, 0.12)',
-              color: appMode === 'offline' ? '#f59e0b' : '#38bdf8',
-              border: appMode === 'offline' ? '1px solid rgba(245, 158, 11, 0.5)' : '1px solid rgba(56, 189, 248, 0.35)',
-              boxShadow: appMode === 'offline' ? '0 0 12px rgba(245, 158, 11, 0.3)' : '0 0 10px rgba(56, 189, 248, 0.15)',
-              transition: 'all 0.2s ease',
+              background: appMode === 'offline' ? 'var(--status-warning-subtle)' : 'var(--bg-elevated)',
+              color: appMode === 'offline' ? 'var(--status-warning)' : 'var(--text-primary)',
+              border: appMode === 'offline' ? '1px solid rgba(245, 158, 11, 0.35)' : '1px solid var(--border-subtle)',
+              transition: 'background-color 150ms ease, border-color 150ms ease',
             }}
           >
             {appMode === 'offline' ? (
               <>
-                <Zap size={13} color="#f59e0b" />
+                <Zap size={14} color="var(--status-warning)" />
                 <span>Offline</span>
               </>
             ) : (
               <>
-                <Globe size={13} color="#38bdf8" />
+                <Globe size={14} color="var(--accent-primary)" />
                 <span>Online</span>
               </>
             )}
@@ -228,21 +200,20 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileNav, isNavOpen = f
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '5px',
-                padding: '4px 10px',
-                borderRadius: '9999px',
-                fontSize: '0.74rem',
-                fontWeight: 700,
+                gap: '6px',
+                padding: '6px 10px',
+                borderRadius: 'var(--radius-md)',
+                fontSize: '0.78rem',
+                fontWeight: 500,
                 cursor: isSyncing ? 'wait' : 'pointer',
-                background: 'rgba(16, 185, 129, 0.15)',
-                color: '#10b981',
-                border: '1px solid rgba(16, 185, 129, 0.45)',
-                boxShadow: '0 0 10px rgba(16, 185, 129, 0.25)',
-                transition: 'all 0.2s ease',
+                background: 'var(--status-success-subtle)',
+                color: 'var(--status-success)',
+                border: '1px solid rgba(16, 185, 129, 0.3)',
+                transition: 'background-color 150ms ease, border-color 150ms ease',
               }}
             >
-              <RefreshCw size={12} style={{ animation: isSyncing ? 'spin 1s linear infinite' : 'none' }} />
-              <span>{isSyncing ? 'Syncing...' : `Sync (${pendingSync})`}</span>
+              <RefreshCw size={13} style={{ animation: isSyncing ? 'spin 1s linear infinite' : 'none' }} />
+              <span className="tabular-nums">{isSyncing ? 'Syncing' : `Sync (${pendingSync})`}</span>
             </button>
           )}
 
@@ -253,16 +224,16 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileNav, isNavOpen = f
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '4px',
-                padding: '3px 8px',
-                borderRadius: '9999px',
-                fontSize: '0.72rem',
-                fontWeight: 600,
-                background: 'rgba(16, 185, 129, 0.2)',
-                color: '#34d399',
-                border: '1px solid rgba(16, 185, 129, 0.4)',
+                padding: '4px 10px',
+                borderRadius: 'var(--radius-md)',
+                fontSize: '0.75rem',
+                fontWeight: 500,
+                background: 'var(--status-success-subtle)',
+                color: 'var(--status-success)',
+                border: '1px solid rgba(16, 185, 129, 0.3)',
               }}
             >
-              <CheckCircle size={11} />
+              <CheckCircle size={12} />
               <span>{syncToast}</span>
             </div>
           )}
@@ -272,25 +243,16 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileNav, isNavOpen = f
             type="button"
             id="header-download-app-btn"
             onClick={() => setIsDownloadModalOpen(true)}
-            title="Download / Install Neurobridge App on Laptop (Windows/Mac) & Mobile (Android/iOS) — Offline Ready"
+            title="Download or install Neurobridge for offline study"
+            className="btn btn-outline btn-sm"
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
+              borderColor: 'var(--border-subtle)',
               gap: '6px',
-              padding: '5px 12px',
-              borderRadius: '9999px',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.25) 0%, rgba(245, 158, 11, 0.22) 100%)',
-              color: '#ffffff',
-              border: '1px solid rgba(56, 189, 248, 0.55)',
-              boxShadow: '0 0 14px rgba(56, 189, 248, 0.25)',
-              transition: 'all 0.2s ease',
+              padding: '6px 12px',
             }}
           >
-            <Download size={13} color="#38bdf8" />
-            <span className="hide-on-mobile">Download App</span>
+            <Download size={14} color="var(--text-secondary)" />
+            <span className="hide-on-mobile">Install App</span>
           </button>
 
           <LanguageSelect />
@@ -301,11 +263,12 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileNav, isNavOpen = f
             onClick={() => setIsVoiceModalOpen(true)}
             aria-label={t('header.voice_cmd', 'Voice command')}
             style={{
-              borderColor: 'var(--border-medium)',
+              borderColor: 'var(--border-subtle)',
               gap: '6px',
+              padding: '6px 12px',
             }}
           >
-            <Mic size={16} color="var(--accent-primary)" />
+            <Mic size={15} color="var(--accent-primary)" />
             <span className="hide-on-mobile">{t('header.voice_cmd', 'Voice command')}</span>
           </button>
 
@@ -320,19 +283,18 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileNav, isNavOpen = f
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  background: 'rgba(56, 189, 248, 0.15)',
-                  color: '#38bdf8',
-                  border: '1px solid rgba(56, 189, 248, 0.45)',
-                  borderRadius: '9999px',
+                  background: 'var(--bg-elevated)',
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-md)',
                   padding: '6px 12px',
-                  fontWeight: 600,
-                  fontSize: '0.85rem',
+                  fontWeight: 500,
+                  fontSize: '0.84rem',
                   textDecoration: 'none',
-                  boxShadow: '0 0 10px rgba(56, 189, 248, 0.2)',
-                  transition: 'all 0.2s ease',
+                  transition: 'background-color 150ms ease, border-color 150ms ease',
                 }}
               >
-                <MarvelAvatar hero="ironman" size="xs" />
+                <MarvelAvatar hero="ironman" size="xs" glow={false} />
                 <span style={{ maxWidth: '110px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {currentUser.username}
                 </span>
@@ -345,46 +307,41 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileNav, isNavOpen = f
                   logoutAuthUser();
                   navigate('/login');
                 }}
-                title="Sign Out / Lock Workspace"
+                title="Sign Out"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '5px',
-                  background: 'rgba(239, 68, 68, 0.12)',
-                  color: '#f87171',
-                  border: '1px solid rgba(239, 68, 68, 0.35)',
-                  borderRadius: '9999px',
-                  padding: '6px 11px',
+                  background: 'transparent',
+                  color: 'var(--text-secondary)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '6px 10px',
                   fontSize: '0.8rem',
-                  fontWeight: 600,
+                  fontWeight: 500,
                   cursor: 'pointer',
-                  transition: 'all 0.2s ease',
+                  transition: 'background-color 150ms ease, color 150ms ease',
                 }}
               >
-                <LogOut size={13} />
+                <LogOut size={14} />
                 <span className="hide-on-mobile">Sign Out</span>
               </button>
             </div>
           ) : (
             <Link
               to="/login"
-              className="btn btn-sm"
+              className="btn btn-primary btn-sm"
               id="header-login-btn"
               title="Log In to Workspace"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                background: 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '9999px',
+                borderRadius: 'var(--radius-md)',
                 padding: '6px 14px',
-                fontWeight: 600,
-                fontSize: '0.85rem',
+                fontWeight: 500,
+                fontSize: '0.84rem',
                 textDecoration: 'none',
-                boxShadow: '0 0 14px rgba(245, 158, 11, 0.45)',
-                transition: 'all 0.2s ease',
               }}
             >
               <LogIn size={15} />

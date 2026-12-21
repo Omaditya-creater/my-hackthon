@@ -460,23 +460,36 @@ export async function askIntelligentTutor(
         const pyData = await pyRes.json();
         if (pyData.explanation) {
           const exp = pyData.explanation;
-          const pyAnswer: GKAnswer = {
-            kind: exp.kind || 'gk',
-            answer: exp.answer,
-            key_facts: exp.key_facts || [],
-            dont_confuse_with: exp.dont_confuse_with || '',
-            confidence: exp.confidence || 'high',
-            time_sensitive: exp.time_sensitive ?? classification.time_sensitive,
-            as_of: exp.as_of || '',
-            caveat: exp.caveat || '',
-            memory_hook: exp.memory_hook || '',
-            follow_up: exp.follow_up || (selectedLang === 'or' ? 'ଆପଣ ଏହି ବିଷୟରେ ଅଧିକ ଜାଣିବାକୁ ଚାହାଁନ୍ତି କି?' : selectedLang === 'hi' ? 'क्या आप इस विषय के बारे में अधिक जानना चाहेंगे?' : 'Would you like to explore related topics?'),
-            spoken: exp.spoken || exp.answer,
-            retrievedFacts: facts,
-            route: pyData.route || 'gk',
-          };
-          callbacks.onDone(pyAnswer);
-          return;
+          // If user requested Hindi or Odia and backend fell back to raw English text while we have a localized RAG match, prefer localized RAG
+          const topLocalFact = facts[0];
+          const hasLocalizedMatch =
+            (selectedLang === 'hi' && topLocalFact?.translations?.hi) ||
+            (selectedLang === 'or' && topLocalFact?.translations?.or);
+          const isEnglishFallback =
+            selectedLang !== 'en' && /^[A-Za-z0-9\s.,:;'"?!()\-]+$/.test((exp.answer || '').trim());
+
+          if (!hasLocalizedMatch || !isEnglishFallback) {
+            const pyAnswer: GKAnswer = {
+              kind: exp.kind || 'gk',
+              answer: exp.answer,
+              key_facts: exp.key_facts || [],
+              dont_confuse_with: exp.dont_confuse_with || '',
+              confidence: exp.confidence || 'high',
+              time_sensitive: exp.time_sensitive ?? classification.time_sensitive,
+              as_of: exp.as_of || '',
+              caveat: exp.caveat || '',
+              memory_hook: exp.memory_hook || '',
+              follow_up: exp.follow_up || (selectedLang === 'or' ? 'ଆପଣ ଏହି ବିଷୟରେ ଅଧିକ ଜାଣିବାକୁ ଚାହାଁନ୍ତି କି?' : selectedLang === 'hi' ? 'क्या आप इस विषय के बारे में अधिक जानना चाहेंगे?' : 'Would you like to explore related topics?'),
+              spoken: exp.spoken || exp.answer,
+              retrievedFacts: facts,
+              route: pyData.route || 'gk',
+              detailed_explanation: exp.detailed_explanation || '',
+              is_deep_researched: !!exp.is_deep_researched,
+              satisfaction_guarantee: exp.satisfaction_guarantee || '',
+            };
+            callbacks.onDone(pyAnswer);
+            return;
+          }
         }
       }
     } catch {

@@ -346,11 +346,15 @@ async def verify_otp(req: Request):
     except Exception as e:
         return {"status": "error", "message": str(e)}
 
-# Dedicated Isolated Admin Authentication Endpoint
 # Dedicated Isolated Admin Authentication Endpoint (Items 5, 7, 8, 9, 12, 18)
+def _get_client_ip(req: Request) -> str:
+    cf_ip = req.headers.get("cf-connecting-ip")
+    xff = req.headers.get("x-forwarded-for")
+    return cf_ip or (xff.split(",")[0].strip() if xff else None) or (req.client.host if req.client else "127.0.0.1")
+
 @router.post("/admin/login")
 async def admin_login(req: Request):
-    client_ip = req.client.host if req.client else "127.0.0.1"
+    client_ip = _get_client_ip(req)
     
     # Check IP lockout first
     if firewall_state.is_ip_blocked(client_ip):
@@ -541,7 +545,7 @@ async def get_security_audit_report():
 @router.get("/security/firewall-status")
 @router.get("/admin/public-status")
 async def get_firewall_status(req: Request):
-    client_host = req.client.host if req.client else "127.0.0.1"
+    client_host = _get_client_ip(req)
     return {
         "status": "active" if firewall_state.enabled else "disabled",
         "firewall": "Neurobridge Shield Active Defense WAF v2.6",

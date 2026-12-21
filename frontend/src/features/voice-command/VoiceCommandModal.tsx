@@ -67,7 +67,7 @@ export const VoiceCommandModal: React.FC<VoiceCommandModalProps> = ({
             ? 'ଗଣିତ ସମାଧାନ ପୃଷ୍ଠା ଖୋଲାଯାଉଛି।'
             : 'Opening Math Solver.';
         assistantVoice.speak(confirmSolve, true, language);
-        navigate('/solve');
+        navigate('/solve', { state: { initialProblem: detectedIntent.payload } });
         if (onApplySolve) onApplySolve(detectedIntent.payload);
         break;
       }
@@ -79,7 +79,7 @@ export const VoiceCommandModal: React.FC<VoiceCommandModalProps> = ({
             ? 'AI ପ୍ରଶ୍ନ ପୃଷ୍ଠା ଖୋଲାଯାଉଛି।'
             : 'Opening AI Tutor.';
         assistantVoice.speak(confirmAsk, true, language);
-        navigate('/ask');
+        navigate('/ask', { state: { prefilledQuestion: detectedIntent.payload } });
         if (onApplyAsk) onApplyAsk(detectedIntent.payload);
         break;
       }
@@ -243,7 +243,7 @@ export const VoiceCommandModal: React.FC<VoiceCommandModalProps> = ({
                 onClick={() => {
                   stopListening();
                   onClose();
-                  navigate('/ask', { state: { initialQuestion: transcript } });
+                  navigate('/ask', { state: { prefilledQuestion: transcript } });
                 }}
               >
                 ✨ Ask AI Tutor
