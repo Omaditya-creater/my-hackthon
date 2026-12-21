@@ -26,7 +26,7 @@ export const PrivacyNote: React.FC = () => {
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <Info size={16} color="var(--text-muted)" />
         <span>
-          Image and PDF inputs require a local OCR or vision model and are planned for a later desktop release.
+          PDF and textbook scanning runs through your configured PDF Scanner endpoint; uploaded documents stay under your session controls.
         </span>
       </div>
     </footer>

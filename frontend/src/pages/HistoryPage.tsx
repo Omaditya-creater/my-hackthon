@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   getHistoryItems,
   deleteHistoryItem,
   toggleFlagHistoryItem,
-  clearAllHistory,
 } from '../storage/historyStore';
 import type { HistoryItem } from '../storage/db';
 import { exportAllDataAsJSON, downloadJSONFile, importDataFromJSON, deleteAllLocalData } from '../storage/exportImport';
@@ -24,6 +23,8 @@ import {
   ShieldCheck,
   AlertTriangle,
   ArrowRight,
+  Search,
+  X,
 } from 'lucide-react';
 
 export const HistoryPage: React.FC = () => {
@@ -35,7 +36,25 @@ export const HistoryPage: React.FC = () => {
   const [historyItems, setHistoryItems] = useState<HistoryItem[]>([]);
   const [saveHistoryEnabled, setSaveHistoryEnabled] = useState(true);
   const [isWipeModalOpen, setIsWipeModalOpen] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<HistoryItem | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'math' | 'ask' | 'flagged'>('all');
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return historyItems.filter((item) => {
+      if (typeFilter === 'flagged' && !item.flagged) return false;
+      if (typeFilter === 'math' && item.type !== 'math') return false;
+      if (typeFilter === 'ask' && item.type !== 'ask') return false;
+      if (q) {
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.input.toLowerCase().includes(q) ||
+          item.output.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [historyItems, searchQuery, typeFilter]);
 
   const loadHistory = async () => {
     try {
@@ -140,7 +159,7 @@ export const HistoryPage: React.FC = () => {
           <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
             <Upload size={16} />
             <span>Import JSON</span>
-            <input type="file" accept=".json" onChange={handleImport} style={{ display: 'none' }} />
+            <input type="file" accept=".json" onChange={handleImport} className="sr-only" />
           </label>
 
           <button
@@ -189,9 +208,95 @@ export const HistoryPage: React.FC = () => {
 
       {/* History Items List */}
       <div className="card" style={{ padding: '1.5rem' }}>
-        <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>
-          Recent Activity ({historyItems.length})
-        </h2>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+            marginBottom: '1rem',
+          }}
+        >
+          <h2 style={{ fontSize: '1.2rem', margin: 0 }}>
+            Recent Activity (<span className="tabular-nums">{filteredItems.length}</span>
+            {filteredItems.length !== historyItems.length && (
+              <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>
+                {' '}of <span className="tabular-nums">{historyItems.length}</span>
+              </span>
+            )}
+            )
+          </h2>
+
+          <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }} role="group" aria-label="Filter history">
+            {(
+              [
+                { id: 'all', label: 'All' },
+                { id: 'math', label: 'Math' },
+                { id: 'ask', label: 'Questions' },
+                { id: 'flagged', label: 'Flagged' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`btn btn-sm ${typeFilter === tab.id ? 'btn-primary' : 'btn-outline'}`}
+                onClick={() => setTypeFilter(tab.id)}
+                aria-pressed={typeFilter === tab.id}
+                style={{ minHeight: '34px', padding: '0.25rem 0.7rem', fontSize: '0.8rem' }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {historyItems.length > 0 && (
+          <div style={{ position: 'relative', marginBottom: '1rem' }}>
+            <Search
+              size={16}
+              style={{
+                position: 'absolute',
+                left: '0.85rem',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                color: 'var(--text-muted)',
+                pointerEvents: 'none',
+              }}
+            />
+            <input
+              type="search"
+              className="input"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search past problems, topics, or answers..."
+              aria-label="Search learning history"
+              style={{ paddingLeft: '2.4rem', paddingRight: searchQuery ? '2.4rem' : '1rem' }}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                style={{
+                  position: 'absolute',
+                  right: '0.5rem',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--text-secondary)',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
+        )}
 
         {historyItems.length === 0 ? (
           <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--text-muted)' }}>
@@ -201,9 +306,23 @@ export const HistoryPage: React.FC = () => {
               Solve a math problem or ask a question to see your history appear here.
             </p>
           </div>
+        ) : filteredItems.length === 0 ? (
+          <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+            <p style={{ marginBottom: '0.75rem' }}>No saved entries match your current filter.</p>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                setSearchQuery('');
+                setTypeFilter('all');
+              }}
+            >
+              Reset filters
+            </button>
+          </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {historyItems.map((item) => {
+            {filteredItems.map((item) => {
               const isMath = item.type === 'math';
               const dateStr = new Date(item.timestamp).toLocaleString();
 
@@ -214,13 +333,15 @@ export const HistoryPage: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem',
                     padding: '1rem',
                     background: 'var(--bg-surface)',
                     borderRadius: 'var(--radius-md)',
                     border: '1px solid var(--border-subtle)',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', flex: '1 1 240px', minWidth: 0 }}>
                     <div
                       style={{
                         width: '36px',
@@ -237,12 +358,12 @@ export const HistoryPage: React.FC = () => {
                     </div>
 
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '2px' }}>
                         <span className="badge" style={{ fontSize: '0.7rem' }}>
                           {item.type.toUpperCase()}
                         </span>
                         {item.flagged && <span className="badge badge-warning">Flagged for Review</span>}
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{dateStr}</span>
+                        <span className="tabular-nums" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{dateStr}</span>
                       </div>
 
                       <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
@@ -264,7 +385,7 @@ export const HistoryPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0, marginLeft: '1rem' }}>
+                  <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"

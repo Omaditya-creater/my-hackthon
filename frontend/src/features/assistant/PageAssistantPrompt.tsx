@@ -923,15 +923,9 @@ export const PageAssistantPrompt: React.FC = () => {
   return (
     <aside
       aria-label="Personal AI Voice Assistant"
+      className="page-assistant-dock"
       style={{
-        position: 'fixed',
-        bottom: '24px',
-        right: '24px',
-        zIndex: 850,
-        maxWidth: '430px',
         width: isMinimized ? 'auto' : 'calc(100vw - 48px)',
-        pointerEvents: 'none',
-        transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
       }}
     >
       <div style={{ pointerEvents: 'auto' }}>
@@ -945,29 +939,27 @@ export const PageAssistantPrompt: React.FC = () => {
             }}
             aria-label="Expand AI Assistant prompt"
             style={{
-              background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.98) 100%)',
+              background: 'var(--bg-elevated)',
               backdropFilter: 'blur(16px)',
               WebkitBackdropFilter: 'blur(16px)',
-              border: isSpeaking ? '2px solid #38bdf8' : '1.5px solid rgba(56, 189, 248, 0.45)',
+              border: isSpeaking ? '1px solid var(--accent-primary)' : '1px solid var(--border-medium)',
               borderRadius: '9999px',
-              padding: '8px 16px',
+              padding: '8px 14px',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '10px',
-              color: '#f8fafc',
+              color: 'var(--text-primary)',
               cursor: 'pointer',
-              boxShadow: isSpeaking
-                ? '0 8px 25px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.5)'
-                : '0 8px 25px rgba(0, 0, 0, 0.4), 0 0 16px rgba(56, 189, 248, 0.25)',
-              transition: 'all 0.2s ease',
+              boxShadow: 'var(--shadow-md)',
+              transition: 'border-color 150ms ease, background-color 150ms ease',
             }}
           >
-            <MarvelAvatar hero="ironman" size="sm" title="Stark AI Assistant" />
+            <MarvelAvatar hero="ironman" size="sm" glow={false} title="AI Assistant" />
             <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#38bdf8' }}>
+              <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                 {headlineText}
               </div>
-              <div style={{ fontSize: '0.7rem', color: '#94a3b8' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
                 {isSpeaking
                   ? (language === 'hi' ? 'आवाज़ में बोल रहा है...' : language === 'or' ? 'ସ୍ୱରରେ କୁହାଯାଉଛି...' : 'Speaking prompt aloud...')
                   : (language === 'hi' ? 'सुनने और बात करने के लिए क्लिक करें' : language === 'or' ? 'ଶୁଣିବା ଓ କଥା ହେବା ପାଇଁ କ୍ଲିକ୍ କରନ୍ତୁ' : 'Click to hear & interact')}
@@ -978,21 +970,19 @@ export const PageAssistantPrompt: React.FC = () => {
           /* Expanded Floating Assistant Card */
           <div
             style={{
-              background: 'rgba(15, 23, 42, 0.94)',
+              background: 'var(--bg-elevated)',
               backdropFilter: 'blur(20px)',
               WebkitBackdropFilter: 'blur(20px)',
-              border: isSpeaking ? '1.5px solid #38bdf8' : '1.5px solid rgba(56, 189, 248, 0.35)',
+              border: isSpeaking ? '1px solid var(--accent-primary)' : '1px solid var(--border-medium)',
               borderRadius: 'var(--radius-lg)',
-              padding: '1.25rem',
-              boxShadow: isSpeaking
-                ? '0 16px 36px rgba(0, 0, 0, 0.55), 0 0 28px rgba(56, 189, 248, 0.3)'
-                : '0 16px 36px rgba(0, 0, 0, 0.5), 0 0 24px rgba(56, 189, 248, 0.18)',
+              padding: '1.15rem',
+              boxShadow: 'var(--shadow-lg)',
               display: 'flex',
               flexDirection: 'column',
-              gap: '0.9rem',
+              gap: '0.85rem',
               position: 'relative',
               overflow: 'hidden',
-              animation: 'assistantFadeUp 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+              animation: 'assistantFadeUp 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           >
             {/* Header */}
@@ -1006,10 +996,10 @@ export const PageAssistantPrompt: React.FC = () => {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <MarvelAvatar hero="ironman" size="md" title="Stark AI Assistant" />
+                <MarvelAvatar hero="ironman" size="md" glow={false} title="AI Assistant" />
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ fontWeight: 800, fontSize: '0.92rem', color: '#f8fafc' }}>
+                    <span style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-primary)' }}>
                       {t('assistant.voice_assistant', 'Voice Assistant')}
                     </span>
                     {isSpeaking && (
@@ -1130,9 +1120,9 @@ export const PageAssistantPrompt: React.FC = () => {
                 {t('assistant.quick_actions', 'Quick actions for this screen:')}
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                {config.quickActions.map((item, idx) => (
+                {config.quickActions.map((item) => (
                   <button
-                    key={idx}
+                    key={item.label}
                     type="button"
                     onClick={() => item.action(navigate)}
                     style={{

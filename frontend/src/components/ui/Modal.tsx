@@ -17,9 +17,14 @@ export const Modal: React.FC<ModalProps> = ({
   maxWidth = '550px',
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -28,11 +33,15 @@ export const Modal: React.FC<ModalProps> = ({
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    // Focus modal
     modalRef.current?.focus();
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      const prevEl = previousFocusRef.current;
+      if (prevEl && typeof prevEl.focus === 'function') {
+        requestAnimationFrame(() => prevEl.focus());
+      }
     };
   }, [isOpen, onClose]);
 
@@ -99,6 +108,8 @@ export const Modal: React.FC<ModalProps> = ({
               color: 'var(--text-secondary)',
               cursor: 'pointer',
               padding: '6px',
+              minWidth: '36px',
+              minHeight: '36px',
               borderRadius: 'var(--radius-sm)',
               display: 'flex',
               alignItems: 'center',

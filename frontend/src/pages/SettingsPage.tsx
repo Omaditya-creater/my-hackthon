@@ -49,7 +49,6 @@ export const SettingsPage: React.FC = () => {
       const prov = await getSetting<'openrouter' | 'ollama'>('aiProvider', 'openrouter');
       const key = await getSetting<string>('openRouterApiKey', DEFAULT_OPENROUTER_KEY);
       const model = await getSetting<string>('openRouterModel', DEFAULT_OPENROUTER_MODEL);
-      const lang = await getSetting<string>('language', 'en');
 
       setOllamaUrl(url);
       setDefaultLevel(lvl);
@@ -160,11 +159,26 @@ export const SettingsPage: React.FC = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h1 style={{ fontSize: '1.85rem', marginBottom: '0.25rem' }}>{t('settings.title', 'Settings & Accessibility')}</h1>
-        <p style={{ color: 'var(--text-secondary)' }}>
-          {t('settings.desc', 'Configure visual contrast, text scaling, speech playback, and local AI endpoints.')}
-        </p>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '0.75rem',
+          marginBottom: '1.5rem',
+        }}
+      >
+        <div>
+          <h1 style={{ fontSize: '1.85rem', marginBottom: '0.25rem' }}>{t('settings.title', 'Settings & Accessibility')}</h1>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            {t('settings.desc', 'Configure visual contrast, text scaling, speech playback, and local AI endpoints.')}
+          </p>
+        </div>
+        <span className="badge badge-success" style={{ textTransform: 'none', fontWeight: 500 }}>
+          <Check size={13} />
+          <span>Changes save automatically</span>
+        </span>
       </div>
 
       {/* Text Size Scale Selector */}
@@ -501,6 +515,8 @@ export const SettingsPage: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '1rem',
               padding: '1rem',
               background: 'var(--bg-surface)',
               borderRadius: 'var(--radius-md)',
@@ -527,6 +543,8 @@ export const SettingsPage: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '1rem',
               padding: '1rem',
               background: 'rgba(239, 68, 68, 0.05)',
               borderRadius: 'var(--radius-md)',

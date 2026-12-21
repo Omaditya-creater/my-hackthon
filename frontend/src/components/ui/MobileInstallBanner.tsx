@@ -70,55 +70,52 @@ export const MobileInstallBanner: React.FC = () => {
     <>
       <aside
         id="mobile-install-banner"
+        className="mobile-install-banner"
         aria-label="Install mobile application"
         style={{
-          position: 'fixed',
-          bottom: '1rem',
-          left: '1rem',
-          right: '1rem',
-          zIndex: 890,
-          background: 'linear-gradient(135deg, rgba(13, 22, 45, 0.98) 0%, rgba(6, 12, 28, 0.98) 100%)',
-          border: '1.5px solid rgba(56, 189, 248, 0.55)',
-          borderRadius: '16px',
+          background: 'var(--bg-elevated)',
+          border: '1px solid var(--border-medium)',
+          borderRadius: 'var(--radius-lg)',
           padding: '0.75rem 1rem',
-          boxShadow: '0 0 30px rgba(56, 189, 248, 0.35), 0 10px 30px rgba(0, 0, 0, 0.8)',
+          boxShadow: 'var(--shadow-lg)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '0.75rem',
-          animation: 'slideUp 0.3s ease-out',
+          animation: 'slideUp 0.25s ease-out',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
           <div
             style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #f59e0b 0%, #38bdf8 100%)',
+              width: '36px',
+              height: '36px',
+              borderRadius: 'var(--radius-md)',
+              background: 'var(--accent-primary-subtle)',
+              border: '1px solid var(--border-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 0 14px rgba(245, 158, 11, 0.5)',
+              color: 'var(--accent-primary)',
             }}
           >
-            <Smartphone size={20} color="#ffffff" />
+            <Smartphone size={18} strokeWidth={1.75} />
           </div>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#ffffff' }}>Mobile App</span>
+              <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-primary)' }}>Mobile App</span>
               <span
                 style={{
-                  fontSize: '0.62rem',
-                  fontWeight: 700,
-                  padding: '1px 5px',
-                  borderRadius: '4px',
-                  background: 'rgba(16, 185, 129, 0.2)',
-                  color: '#10b981',
-                  border: '1px solid rgba(16, 185, 129, 0.4)',
+                  fontSize: '0.68rem',
+                  fontWeight: 500,
+                  padding: '1px 6px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--status-success-subtle)',
+                  color: 'var(--status-success)',
+                  border: '1px solid rgba(16, 185, 129, 0.3)',
                 }}
               >
                 Offline Ready
@@ -126,14 +123,14 @@ export const MobileInstallBanner: React.FC = () => {
             </div>
             <div
               style={{
-                fontSize: '0.72rem',
-                color: inApp ? '#f87171' : '#94a3b8',
+                fontSize: '0.74rem',
+                color: inApp ? 'var(--status-warning)' : 'var(--text-secondary)',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
               }}
             >
-              {inApp ? 'WhatsApp detected · Tap APK to download' : 'Direct APK download or Home Screen'}
+              {inApp ? 'In-app browser detected · Tap APK to download' : 'Direct APK download or Home Screen'}
             </div>
           </div>
         </div>
@@ -144,20 +141,13 @@ export const MobileInstallBanner: React.FC = () => {
             href="/downloads/Neurobridge-App.apk"
             download="Neurobridge-App.apk"
             id="mobile-banner-apk-btn"
+            className="btn btn-secondary btn-sm"
             style={{
-              background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
-              borderRadius: '9999px',
-              color: '#ffffff',
-              textDecoration: 'none',
-              fontWeight: 800,
+              padding: '6px 10px',
               fontSize: '0.76rem',
-              padding: '6px 11px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              cursor: 'pointer',
-              boxShadow: '0 0 14px rgba(16, 185, 129, 0.45)',
+              minHeight: '34px',
               whiteSpace: 'nowrap',
+              textDecoration: 'none',
             }}
           >
             <Download size={13} />
@@ -169,19 +159,11 @@ export const MobileInstallBanner: React.FC = () => {
             type="button"
             id="mobile-banner-install-btn"
             onClick={handleInstallClick}
+            className="btn btn-primary btn-sm"
             style={{
-              background: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)',
-              border: 'none',
-              borderRadius: '9999px',
-              color: '#ffffff',
-              fontWeight: 800,
+              padding: '6px 10px',
               fontSize: '0.76rem',
-              padding: '6px 11px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              cursor: 'pointer',
-              boxShadow: '0 0 14px rgba(56, 189, 248, 0.45)',
+              minHeight: '34px',
               whiteSpace: 'nowrap',
             }}
           >

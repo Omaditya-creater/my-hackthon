@@ -33,6 +33,7 @@ import {
   type StudyPlannerStats,
 } from '../storage/studyTaskStore';
 import { AddTaskModal } from '../features/planner/AddTaskModal';
+import { Modal } from '../components/ui/Modal';
 
 export const StudyPlannerPage: React.FC = () => {
   const [tasks, setTasks] = useState<StudyTask[]>([]);
@@ -44,6 +45,7 @@ export const StudyPlannerPage: React.FC = () => {
   const [sortBy, setSortBy] = useState<'deadline_asc' | 'deadline_desc' | 'priority' | 'title'>('deadline_asc');
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [editingTask, setEditingTask] = useState<StudyTask | null>(null);
+  const [taskToDeleteId, setTaskToDeleteId] = useState<number | null>(null);
   const [browserNoticeState, setBrowserNoticeState] = useState<string>(() => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
       return Notification.permission;
@@ -81,12 +83,16 @@ export const StudyPlannerPage: React.FC = () => {
     await loadTasks();
   };
 
-  const handleDeleteTask = async (id?: number) => {
+  const handleDeleteTask = (id?: number) => {
     if (!id) return;
-    if (window.confirm('Delete this task from your study planner?')) {
-      await deleteStudyTask(id);
-      await loadTasks();
-    }
+    setTaskToDeleteId(id);
+  };
+
+  const confirmDeleteTask = async () => {
+    if (!taskToDeleteId) return;
+    await deleteStudyTask(taskToDeleteId);
+    setTaskToDeleteId(null);
+    await loadTasks();
   };
 
   const handleEditTask = (task: StudyTask) => {
@@ -212,8 +218,8 @@ export const StudyPlannerPage: React.FC = () => {
                 style={{
                   margin: 0,
                   fontSize: '1.75rem',
-                  fontWeight: 800,
-                  color: 'var(--text-primary, #0f172a)',
+                  fontWeight: 600,
+                  color: 'var(--text-primary)',
                   letterSpacing: '-0.02em',
                 }}
               >
@@ -223,7 +229,7 @@ export const StudyPlannerPage: React.FC = () => {
                 style={{
                   margin: '0.2rem 0 0 0',
                   fontSize: '0.9rem',
-                  color: 'var(--text-secondary, #64748b)',
+                  color: 'var(--text-secondary)',
                 }}
               >
                 Organize assignments, schedule study tasks, and stay ahead of deadlines.
@@ -236,19 +242,11 @@ export const StudyPlannerPage: React.FC = () => {
           {browserNoticeState !== 'granted' && (
             <button
               type="button"
+              className="btn btn-secondary btn-sm"
               onClick={requestBrowserNotice}
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(56, 189, 248, 0.12)',
-                border: '1px solid rgba(56, 189, 248, 0.4)',
-                color: '#0284c7',
-                fontSize: '0.825rem',
-                fontWeight: 600,
-                cursor: 'pointer',
+                borderColor: 'var(--border-medium)',
+                color: 'var(--accent-primary)',
               }}
             >
               <Bell size={15} />
@@ -258,23 +256,10 @@ export const StudyPlannerPage: React.FC = () => {
 
           <button
             type="button"
+            className="btn btn-primary"
             onClick={() => {
               setEditingTask(null);
               setIsModalOpen(true);
-            }}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '9px 18px',
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)',
-              border: 'none',
-              color: '#ffffff',
-              fontSize: '0.9rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(2, 132, 199, 0.35)',
             }}
           >
             <Plus size={18} />
@@ -287,7 +272,7 @@ export const StudyPlannerPage: React.FC = () => {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
           gap: '1rem',
           marginBottom: '1.75rem',
         }}
@@ -295,21 +280,21 @@ export const StudyPlannerPage: React.FC = () => {
         {/* Total Tasks */}
         <div
           style={{
-            backgroundColor: 'var(--bg-surface, #ffffff)',
-            borderRadius: '16px',
-            border: '1px solid var(--border-subtle, #e2e8f0)',
+            backgroundColor: 'var(--bg-glass-card)',
+            borderRadius: 'var(--radius-lg)',
+            border: '1px solid var(--border-subtle)',
             padding: '1.15rem 1.25rem',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
+            boxShadow: 'var(--shadow-sm)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>Total Tasks</span>
-            <Calendar size={18} color="#0284c7" />
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Total Tasks</span>
+            <Calendar size={17} strokeWidth={1.75} color="var(--accent-primary)" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary, #0f172a)', marginTop: '4px' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: '4px' }}>
             {stats.total}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
             All active academic tasks
           </div>
         </div>
@@ -317,21 +302,21 @@ export const StudyPlannerPage: React.FC = () => {
         {/* Completed */}
         <div
           style={{
-            backgroundColor: 'var(--bg-surface, #ffffff)',
-            borderRadius: '16px',
-            border: '1px solid var(--border-subtle, #e2e8f0)',
+            backgroundColor: 'var(--bg-glass-card)',
+            borderRadius: 'var(--radius-lg)',
+            border: '1px solid var(--border-subtle)',
             padding: '1.15rem 1.25rem',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
+            boxShadow: 'var(--shadow-sm)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>Completed</span>
-            <CheckCircle2 size={18} color="#10b981" />
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Completed</span>
+            <CheckCircle2 size={17} strokeWidth={1.75} color="var(--status-success)" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#10b981', marginTop: '4px' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 600, color: 'var(--status-success)', marginTop: '4px' }}>
             {stats.completed}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
             Finished & verified
           </div>
         </div>
@@ -339,21 +324,21 @@ export const StudyPlannerPage: React.FC = () => {
         {/* Pending */}
         <div
           style={{
-            backgroundColor: 'var(--bg-surface, #ffffff)',
-            borderRadius: '16px',
-            border: '1px solid var(--border-subtle, #e2e8f0)',
+            backgroundColor: 'var(--bg-glass-card)',
+            borderRadius: 'var(--radius-lg)',
+            border: '1px solid var(--border-subtle)',
             padding: '1.15rem 1.25rem',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
+            boxShadow: 'var(--shadow-sm)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>Pending</span>
-            <Clock size={18} color="#0284c7" />
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Pending</span>
+            <Clock size={17} strokeWidth={1.75} color="var(--accent-primary)" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0284c7', marginTop: '4px' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 600, color: 'var(--accent-primary)', marginTop: '4px' }}>
             {stats.pending}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
             Work in progress
           </div>
         </div>
@@ -361,21 +346,21 @@ export const StudyPlannerPage: React.FC = () => {
         {/* Due Soon */}
         <div
           style={{
-            backgroundColor: 'var(--bg-surface, #ffffff)',
-            borderRadius: '16px',
-            border: '1px solid var(--border-subtle, #e2e8f0)',
+            backgroundColor: 'var(--bg-glass-card)',
+            borderRadius: 'var(--radius-lg)',
+            border: '1px solid var(--border-subtle)',
             padding: '1.15rem 1.25rem',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
+            boxShadow: 'var(--shadow-sm)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>Due Soon</span>
-            <Bell size={18} color="#f59e0b" />
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Due Soon</span>
+            <Bell size={17} strokeWidth={1.75} color="var(--status-warning)" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#f59e0b', marginTop: '4px' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 600, color: 'var(--status-warning)', marginTop: '4px' }}>
             {stats.dueSoon}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
             Next 3 days or today
           </div>
         </div>
@@ -383,21 +368,21 @@ export const StudyPlannerPage: React.FC = () => {
         {/* Overdue */}
         <div
           style={{
-            backgroundColor: 'var(--bg-surface, #ffffff)',
-            borderRadius: '16px',
-            border: '1px solid var(--border-subtle, #e2e8f0)',
+            backgroundColor: 'var(--bg-glass-card)',
+            borderRadius: 'var(--radius-lg)',
+            border: '1px solid var(--border-subtle)',
             padding: '1.15rem 1.25rem',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
+            boxShadow: 'var(--shadow-sm)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.8rem', color: '#ef4444', fontWeight: 600 }}>Overdue</span>
-            <AlertTriangle size={18} color="#ef4444" />
+            <span style={{ fontSize: '0.8rem', color: 'var(--status-error)', fontWeight: 500 }}>Overdue</span>
+            <AlertTriangle size={17} strokeWidth={1.75} color="var(--status-error)" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#ef4444', marginTop: '4px' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 600, color: 'var(--status-error)', marginTop: '4px' }}>
             {stats.overdue}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
             Action required
           </div>
         </div>
@@ -405,24 +390,24 @@ export const StudyPlannerPage: React.FC = () => {
         {/* Overall Completion */}
         <div
           style={{
-            backgroundColor: 'var(--bg-surface, #ffffff)',
-            borderRadius: '16px',
-            border: '1px solid var(--border-subtle, #e2e8f0)',
+            backgroundColor: 'var(--bg-glass-card)',
+            borderRadius: 'var(--radius-lg)',
+            border: '1px solid var(--border-subtle)',
             padding: '1.15rem 1.25rem',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
+            boxShadow: 'var(--shadow-sm)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>Completion</span>
-            <Sparkles size={18} color="#8b5cf6" />
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Completion</span>
+            <Sparkles size={17} strokeWidth={1.75} color="var(--accent-secondary)" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#8b5cf6', marginTop: '4px' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: '4px' }}>
             {stats.completionRate}%
           </div>
           <div
             style={{
               height: '5px',
-              backgroundColor: '#e2e8f0',
+              backgroundColor: 'var(--bg-elevated)',
               borderRadius: '9999px',
               marginTop: '6px',
               overflow: 'hidden',
@@ -922,6 +907,32 @@ export const StudyPlannerPage: React.FC = () => {
           })
         )}
       </div>
+
+      {/* Delete Task Confirmation Modal */}
+      <Modal
+        isOpen={taskToDeleteId !== null}
+        onClose={() => setTaskToDeleteId(null)}
+        title="Delete Study Task"
+      >
+        <div style={{ padding: '0.25rem 0' }}>
+          <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '1.5rem' }}>
+            Remove this task from your study planner? This cannot be undone.
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+            <button type="button" className="btn btn-outline" onClick={() => setTaskToDeleteId(null)}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={confirmDeleteTask}
+              style={{ background: 'var(--status-error)', borderColor: 'var(--status-error)' }}
+            >
+              Delete Task
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Add / Edit Task Modal */}
       <AddTaskModal
