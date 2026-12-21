@@ -22,6 +22,7 @@ import {
   type StudyPlannerStats,
 } from '../../storage/studyTaskStore';
 import { AddTaskModal } from './AddTaskModal';
+import { Modal } from '../../components/ui/Modal';
 
 interface StudyPlannerWidgetProps {
   maxItems?: number;
@@ -44,6 +45,7 @@ export const StudyPlannerWidget: React.FC<StudyPlannerWidgetProps> = ({
   });
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<StudyTask | null>(null);
+  const [taskToDeleteId, setTaskToDeleteId] = useState<number | null>(null);
 
   const loadData = async () => {
     try {
@@ -78,13 +80,17 @@ export const StudyPlannerWidget: React.FC<StudyPlannerWidgetProps> = ({
     await loadData();
   };
 
-  const handleDelete = async (e: React.MouseEvent, id?: number) => {
+  const handleDelete = (e: React.MouseEvent, id?: number) => {
     e.stopPropagation();
     if (!id) return;
-    if (window.confirm('Are you sure you want to delete this study task?')) {
-      await deleteStudyTask(id);
-      await loadData();
-    }
+    setTaskToDeleteId(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!taskToDeleteId) return;
+    await deleteStudyTask(taskToDeleteId);
+    setTaskToDeleteId(null);
+    await loadData();
   };
 
   const handleEdit = (e: React.MouseEvent, task: StudyTask) => {
@@ -260,22 +266,14 @@ export const StudyPlannerWidget: React.FC<StudyPlannerWidgetProps> = ({
             </p>
             <button
               type="button"
+              className="btn btn-primary btn-sm"
               onClick={() => {
                 setEditingTask(null);
                 setIsAddModalOpen(true);
               }}
-              style={{
-                padding: '6px 14px',
-                borderRadius: '8px',
-                backgroundColor: '#0284c7',
-                color: '#fff',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                border: 'none',
-                cursor: 'pointer',
-              }}
+              style={{ fontSize: '0.8rem' }}
             >
-              + Add First Task
+              Add First Task
             </button>
           </div>
         ) : (
@@ -507,8 +505,8 @@ export const StudyPlannerWidget: React.FC<StudyPlannerWidgetProps> = ({
           style={{
             background: 'none',
             border: 'none',
-            color: '#0284c7',
-            fontWeight: 700,
+            color: 'var(--accent-primary)',
+            fontWeight: 600,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
@@ -521,6 +519,32 @@ export const StudyPlannerWidget: React.FC<StudyPlannerWidgetProps> = ({
           <ArrowRight size={14} />
         </button>
       </div>
+
+      {/* Delete Task Confirmation Modal */}
+      <Modal
+        isOpen={taskToDeleteId !== null}
+        onClose={() => setTaskToDeleteId(null)}
+        title="Delete Study Task"
+      >
+        <div style={{ padding: '0.25rem 0' }}>
+          <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '1.5rem' }}>
+            Are you sure you want to delete this study task? This cannot be undone.
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+            <button type="button" className="btn btn-outline" onClick={() => setTaskToDeleteId(null)}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={confirmDelete}
+              style={{ background: 'var(--status-error)', borderColor: 'var(--status-error)' }}
+            >
+              Delete Task
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Add / Edit Task Modal */}
       <AddTaskModal

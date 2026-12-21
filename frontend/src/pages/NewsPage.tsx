@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  Globe2,
   Sparkles,
   RefreshCw,
   Search,
@@ -15,14 +14,12 @@ import {
   ChevronDown,
   ChevronUp,
   Share2,
-  CheckCircle2,
   HelpCircle,
   Lightbulb,
   Radio,
   Clock,
   Compass,
   Zap,
-  Sliders,
   Languages,
 } from 'lucide-react';
 import {
@@ -36,7 +33,6 @@ import {
   type NewsArticle,
   type TodayFact,
   type NewsCategory,
-  type AudioLanguageOption,
 } from '../services/newsService';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -201,7 +197,8 @@ export const NewsPage: React.FC = () => {
   // Core Speech Synthesis Method with Language & Voice Awareness
   const speakTextInLanguage = (text: string, title: string, articleId?: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      alert('Speech synthesis is not supported on this browser or device.');
+      setToastMsg('Speech synthesis is not supported on this browser or device.');
+      setTimeout(() => setToastMsg(null), 4000);
       return;
     }
 

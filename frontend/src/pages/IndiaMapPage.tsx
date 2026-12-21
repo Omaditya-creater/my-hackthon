@@ -1,10 +1,8 @@
 import React from 'react';
 import { IndiaMapComponent } from '../features/india-map/IndiaMapComponent';
-import { Compass, Sparkles, MapPin } from 'lucide-react';
-import { useLanguage } from '../i18n/LanguageContext';
+import { Compass } from 'lucide-react';
 
 export const IndiaMapPage: React.FC = () => {
-  const { t } = useLanguage();
 
   return (
     <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 0 2rem 0' }}>

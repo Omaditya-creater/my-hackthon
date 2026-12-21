@@ -555,7 +555,7 @@ Where mu is the coefficient of friction and N is normal contact force.`,
                   type="file"
                   accept=".pdf,application/pdf"
                   onChange={handleFileUpload}
-                  style={{ display: 'none' }}
+                  className="sr-only"
                 />
               </label>
             </div>
