@@ -28,13 +28,11 @@ import {
   Search,
   Trash2,
   Printer,
-  Copy,
   Check,
   Shield,
   HardDrive,
   Target,
   FileCheck2,
-  RefreshCw,
 } from 'lucide-react';
 import {
   getCurrentAuthUser,
@@ -43,8 +41,8 @@ import {
   type AuthSessionUser,
 } from '../services/userService';
 import { MarvelAvatar, type MarvelHeroId } from '../components/ui/MarvelAvatar';
-import { useLanguage } from '../i18n/LanguageContext';
-import { db, type HistoryItem } from '../storage/db';
+import { Modal } from '../components/ui/Modal';
+import { type HistoryItem } from '../storage/db';
 import { getTotalProblemsSolved, calculateStreak } from '../storage/activityStore';
 import { getHistoryItems, deleteHistoryItem, clearAllHistory } from '../storage/historyStore';
 import { getSetting, setSetting } from '../storage/settingsStore';
@@ -53,10 +51,10 @@ type ProfileTab = 'overview' | 'history' | 'badges' | 'preferences' | 'security'
 
 export const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
-  const { t, language } = useLanguage();
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<ProfileTab>('overview');
+  const [isClearHistoryModalOpen, setIsClearHistoryModalOpen] = useState(false);
 
   // User Auth Session
   const [currentUser, setCurrentUser] = useState<AuthSessionUser | null>(() => {
@@ -218,12 +216,15 @@ export const ProfilePage: React.FC = () => {
     showToast('Item removed from history.');
   };
 
-  const handleClearHistory = async () => {
-    if (window.confirm('Are you sure you want to clear all learning history?')) {
-      await clearAllHistory();
-      setHistoryList([]);
-      showToast('All learning history cleared.');
-    }
+  const handleClearHistory = () => {
+    setIsClearHistoryModalOpen(true);
+  };
+
+  const confirmClearHistory = async () => {
+    await clearAllHistory();
+    setHistoryList([]);
+    setIsClearHistoryModalOpen(false);
+    showToast('All learning history cleared.');
   };
 
   const handleExportData = () => {
@@ -1988,6 +1989,36 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Clear Learning History Confirmation Modal */}
+      <Modal
+        isOpen={isClearHistoryModalOpen}
+        onClose={() => setIsClearHistoryModalOpen(false)}
+        title="Clear Learning History"
+      >
+        <div style={{ padding: '0.25rem 0' }}>
+          <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '1.5rem' }}>
+            Are you sure you want to clear all learning history from this browser? This cannot be undone.
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setIsClearHistoryModalOpen(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={confirmClearHistory}
+              style={{ background: 'var(--status-error)', borderColor: 'var(--status-error)' }}
+            >
+              Clear History
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
