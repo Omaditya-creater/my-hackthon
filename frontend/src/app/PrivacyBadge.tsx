@@ -12,14 +12,16 @@ export const PrivacyBadge: React.FC = () => {
         display: 'inline-flex',
         alignItems: 'center',
         gap: '6px',
-        padding: '0.35rem 0.75rem',
-        fontSize: '0.75rem',
-        fontWeight: 600,
-        borderRadius: 'var(--radius-full)',
+        padding: '0.3rem 0.65rem',
+        fontSize: '0.74rem',
+        fontWeight: 500,
+        textTransform: 'none',
+        letterSpacing: '0',
+        borderRadius: 'var(--radius-md)',
       }}
     >
-      <ShieldCheck size={14} />
-      <span>{t('header.privacy', 'Runs on this device · nothing is uploaded')}</span>
+      <ShieldCheck size={13} strokeWidth={1.75} />
+      <span>{t('header.privacy', 'On-device · Private')}</span>
     </div>
   );
 };

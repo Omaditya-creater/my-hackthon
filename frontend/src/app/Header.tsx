@@ -103,16 +103,17 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileNav, isNavOpen = f
               title={isNavOpen ? 'Close menu (Esc)' : 'Open menu (3 lines)'}
               style={{
                 padding: '8px',
-                minWidth: '44px',
-                minHeight: '44px',
+                minWidth: '40px',
+                minHeight: '40px',
+                flexShrink: 0,
                 borderRadius: 'var(--radius-md)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: isNavOpen ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255, 255, 255, 0.04)',
+                background: isNavOpen ? 'var(--accent-primary-subtle)' : 'var(--bg-elevated)',
                 border: isNavOpen ? '1px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
                 color: isNavOpen ? 'var(--accent-primary)' : 'var(--text-primary)',
-                transition: 'all 0.2s ease',
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                 cursor: 'pointer',
               }}
             >
