@@ -1,12 +1,33 @@
-import React, { useState, useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from './Header';
 import { SideNav } from './SideNav';
+import { MobileQuickNav } from './MobileQuickNav';
 import { SkipLinks } from '../accessibility/SkipLinks';
+import { useAnnounce } from '../accessibility/useAnnounce';
 import { CaptionBar } from '../features/captions/CaptionBar';
 import { PageAssistantPrompt, AssistantPageBanner } from '../features/assistant/PageAssistantPrompt';
 import { MarvelBackground3D } from '../components/ui/MarvelBackground3D';
 import { AppDownloadModal } from '../components/ui/AppDownloadModal';
+
+const ROUTE_TITLES: Record<string, string> = {
+  '/': 'Home',
+  '/solve': 'Solve Math',
+  '/ask': 'Ask AI',
+  '/scan': 'PDF Scanner',
+  '/graph': 'Graph & Sound',
+  '/india-map': 'Map of India',
+  '/map': 'Map of India',
+  '/planner': 'Study Planner',
+  '/study-planner': 'Study Planner',
+  '/flashcards': 'Flashcards',
+  '/voice-learning': 'Voice Learning',
+  '/news': 'Current Affairs & News',
+  '/current-affairs': 'Current Affairs & News',
+  '/history': 'Learning History',
+  '/profile': 'My Profile',
+  '/settings': 'Accessibility Settings',
+};
 
 interface AppShellProps {
   currentCaption?: string;
@@ -17,14 +38,40 @@ export const AppShell: React.FC<AppShellProps> = ({
   currentCaption = '',
   isPlaying = false,
 }) => {
+  const location = useLocation();
+  const { announcePolite } = useAnnounce();
   const [navOpen, setNavOpen] = useState(false);
   const [isDownloadOpen, setIsDownloadOpen] = useState(false);
+  const drawerTriggerRef = useRef<HTMLElement | null>(null);
+
+  // Reset scroll position, update document title, and announce route transitions
+  useEffect(() => {
+    const pageTitle = ROUTE_TITLES[location.pathname] ?? 'Study Workspace';
+    document.title = `${pageTitle} · Neurobridge`;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    announcePolite(`Navigated to ${pageTitle}`);
+  }, [location.pathname, announcePolite]);
+
+  // Close drawer cleanly and restore focus if closed after being open
+  const closeDrawer = () => {
+    setNavOpen(false);
+    const trigger = drawerTriggerRef.current;
+    drawerTriggerRef.current = null;
+    if (trigger && typeof trigger.focus === 'function') {
+      requestAnimationFrame(() => trigger.focus());
+    }
+  };
+
+  const openDrawer = () => {
+    drawerTriggerRef.current = document.activeElement as HTMLElement | null;
+    setNavOpen(true);
+  };
 
   // Accessible keyboard listener: ESC closes navigation drawer
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && navOpen) {
-        setNavOpen(false);
+        closeDrawer();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -54,7 +101,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {navOpen && (
         <div
           className="nav-backdrop"
-          onClick={() => setNavOpen(false)}
+          onClick={closeDrawer}
           aria-hidden="true"
         />
       )}
@@ -70,7 +117,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       >
         <SideNav
           onItemClick={() => setNavOpen(false)}
-          onClose={() => setNavOpen(false)}
+          onClose={closeDrawer}
           onOpenDownload={() => setIsDownloadOpen(true)}
         />
       </aside>
@@ -88,7 +135,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       >
         <Header
           isNavOpen={navOpen}
-          onToggleMobileNav={() => setNavOpen(!navOpen)}
+          onToggleMobileNav={() => (navOpen ? closeDrawer() : openDrawer())}
         />
 
         <main id="main-content" className="main-content" tabIndex={-1}>
@@ -97,6 +144,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </main>
       </div>
 
+      <MobileQuickNav onOpenMenu={openDrawer} />
       <CaptionBar currentCaption={currentCaption} isPlaying={isPlaying} />
       <PageAssistantPrompt />
       <AppDownloadModal
