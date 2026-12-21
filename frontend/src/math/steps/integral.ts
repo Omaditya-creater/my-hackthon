@@ -74,14 +74,16 @@ export function solveIntegral(rawInput: string): MathSolution {
   let body = cleaned
     .replace(/^(\\int|integrate|int)\s*/i, '')
     .replace(/\s*dx$/i, '')
+    .replace(/²/g, '^2')
+    .replace(/³/g, '^3')
     .replace(/[()]/g, '')
+    .replace(/\s+/g, '')
     .trim();
 
   if (!body) body = 'x^2';
 
-  // Parse terms
-  const regex = /([+-]?[^+-]+)/g;
-  const rawTerms = body.match(regex) || [body];
+  // Parse terms without splitting on negative exponents like x^-1
+  const rawTerms = body.split(/(?<!\^)(?=[+-])/).filter(Boolean);
 
   const terms: IntegralTerm[] = [];
 
@@ -120,6 +122,16 @@ export function solveIntegral(rawInput: string): MathSolution {
   const stepBreakdowns: string[] = [];
 
   for (const term of terms) {
+    if (term.power === -1) {
+      const coeffLabel = term.coeff === 1 ? '' : term.coeff === -1 ? '-' : `${term.coeff}`;
+      const termLatex = `${coeffLabel}\\ln|x|`;
+      const termText = `${coeffLabel}ln|x|`;
+      stepBreakdowns.push(`\\int ${term.coeff === 1 ? '' : term.coeff}x^{-1}\\,dx = ${termLatex}`);
+      integratedPartsLatex.push(termLatex);
+      integratedPartsText.push(termText);
+      continue;
+    }
+
     const newPower = term.power + 1;
     const newCoeff = term.coeff / newPower;
     const isWhole = Math.abs(newCoeff - Math.round(newCoeff)) < 1e-9;

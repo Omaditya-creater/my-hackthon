@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   Calculator,
   ArrowRight,
-  Sparkles,
   Clock,
   Calendar,
   User,
@@ -25,7 +24,7 @@ export const WelcomeBanner: React.FC = () => {
   const { t, activeLocale } = useLanguage();
 
   // Current time state updating every second
-  const [currentTime, setCurrentTime] = useState<Date>(new Date());
+  const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
   const [currentUser, setCurrentUser] = useState<AuthSessionUser | null>(() => getCurrentAuthUser());
 
   useEffect(() => {
@@ -121,61 +120,44 @@ export const WelcomeBanner: React.FC = () => {
 
   return (
     <div
+      className="card"
       style={{
-        background: greetingInfo.gradient,
-        border: '1px solid rgba(56, 189, 248, 0.4)',
+        background: 'var(--bg-glass-card)',
+        border: '1px solid var(--border-subtle)',
         borderRadius: 'var(--radius-lg)',
-        padding: '2rem',
+        padding: 'clamp(1.25rem, 3vw, 2rem)',
         position: 'relative',
         overflow: 'hidden',
-        boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37), 0 0 25px rgba(56, 189, 248, 0.15)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        marginBottom: '1.75rem',
+        marginBottom: '1.5rem',
       }}
     >
-      {/* Decorative ambient background blur */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '-40px',
-          right: '-40px',
-          width: '240px',
-          height: '240px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%)',
-          filter: 'blur(30px)',
-          pointerEvents: 'none',
-        }}
-      />
-
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'flex-start',
           flexWrap: 'wrap',
-          gap: '1.25rem',
+          gap: '1.5rem',
           position: 'relative',
           zIndex: 1,
         }}
       >
-        {/* Left Column: Greeting, User, and Message */}
-        <div style={{ maxWidth: '720px', flex: '1 1 360px' }}>
-          {/* Top Pill Row: Brand + Time Period */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+        {/* Left Column: Context, Headline, and Actions */}
+        <div style={{ maxWidth: '720px', flex: '1 1 280px', minWidth: 0 }}>
+          {/* Top Meta Row: Period & Session */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
             <div
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                background: 'rgba(56, 189, 248, 0.15)',
-                border: '1px solid rgba(56, 189, 248, 0.4)',
-                borderRadius: 'var(--radius-full)',
-                padding: '0.25rem 0.75rem',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                color: 'var(--accent-primary)',
+                background: 'var(--bg-elevated)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: 'var(--radius-md)',
+                padding: '0.25rem 0.625rem',
+                fontSize: '0.78rem',
+                fontWeight: 500,
+                color: 'var(--text-secondary)',
               }}
             >
               <GreetingIcon size={14} color={greetingInfo.iconColor} />
@@ -188,51 +170,40 @@ export const WelcomeBanner: React.FC = () => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  background: currentUser.role === 'admin' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-                  border: currentUser.role === 'admin' ? '1px solid rgba(239, 68, 68, 0.4)' : '1px solid rgba(16, 185, 129, 0.4)',
-                  borderRadius: 'var(--radius-full)',
-                  padding: '0.25rem 0.75rem',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
-                  color: currentUser.role === 'admin' ? '#fca5a5' : '#86efac',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '0.25rem 0.625rem',
+                  fontSize: '0.78rem',
+                  fontWeight: 500,
+                  color: 'var(--text-secondary)',
+                  fontFamily: 'var(--font-mono)',
                 }}
               >
-                <span>{currentUser.avatar}</span>
-                <span>@{currentUser.username} ({currentUser.role.toUpperCase()})</span>
+                <span>@{currentUser.username}</span>
+                <span>·</span>
+                <span>{currentUser.role}</span>
               </div>
             )}
           </div>
 
-          {/* Main Greeting Headline */}
+          {/* Main Workspace Headline */}
           <h1
             style={{
-              fontSize: '2.35rem',
-              fontWeight: 800,
+              fontSize: 'clamp(1.65rem, 2.5vw, 2.15rem)',
+              fontWeight: 600,
               lineHeight: 1.2,
               marginBottom: '0.5rem',
-              letterSpacing: '-0.025em',
+              letterSpacing: '-0.02em',
               color: 'var(--text-primary)',
             }}
           >
             {displayName ? (
               <>
-                {greetingInfo.greeting},{' '}
-                <span
-                  style={{
-                    background: 'linear-gradient(135deg, #38bdf8 0%, #f59e0b 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                  }}
-                >
-                  {displayName}
-                </span>
-                ! 👋
+                {t('home.workspace_for', 'Study Workspace')} · {displayName}
               </>
             ) : (
-              <>
-                {greetingInfo.greeting}! {t('home.welcome_to', 'Welcome to')}{' '}
-                <span style={{ color: 'var(--accent-primary)' }}>Neurobridge</span>
-              </>
+              <>Neurobridge Study Workspace</>
             )}
           </h1>
 
@@ -307,35 +278,35 @@ export const WelcomeBanner: React.FC = () => {
             display: 'flex',
             flexDirection: 'column',
             gap: '0.75rem',
-            alignItems: 'flex-start',
-            minWidth: '220px',
+            alignItems: 'stretch',
+            flex: '0 1 260px',
+            minWidth: 'min(100%, 220px)',
           }}
         >
           {/* Live Digital Clock Card */}
           <div
             style={{
-              background: 'rgba(15, 23, 42, 0.65)',
-              backdropFilter: 'blur(12px)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: 'var(--radius-md)',
               padding: '1rem 1.25rem',
               width: '100%',
-              boxShadow: '0 8px 20px rgba(0, 0, 0, 0.25)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#94a3b8', fontSize: '0.8rem', marginBottom: '4px' }}>
-              <Clock size={14} color="var(--accent-primary)" />
-              <span style={{ textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>
-                {t('home.current_time', 'Current Time')}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)', fontSize: '0.75rem', marginBottom: '4px' }}>
+              <Clock size={14} color="var(--text-secondary)" />
+              <span style={{ fontWeight: 500 }}>
+                {t('home.current_time', 'Current time')}
               </span>
             </div>
             <div
+              className="tabular-nums"
               style={{
-                fontSize: '1.65rem',
-                fontWeight: 800,
-                color: '#f8fafc',
-                fontFamily: 'monospace',
-                letterSpacing: '0.04em',
+                fontSize: '1.5rem',
+                fontWeight: 600,
+                color: 'var(--text-primary)',
+                fontFamily: 'var(--font-mono)',
+                letterSpacing: '0.02em',
                 lineHeight: 1.2,
               }}
             >
@@ -346,10 +317,10 @@ export const WelcomeBanner: React.FC = () => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                fontSize: '0.825rem',
-                color: '#38bdf8',
+                fontSize: '0.8rem',
+                color: 'var(--text-secondary)',
                 marginTop: '6px',
-                fontWeight: 500,
+                fontWeight: 400,
               }}
             >
               <Calendar size={13} />

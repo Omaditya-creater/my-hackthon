@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { Calculator, Sparkles, Hash, HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { Calculator, Sparkles, Hash } from 'lucide-react';
 
 interface VirtualKeypadProps {
   onInsert: (text: string) => void;
@@ -10,8 +10,6 @@ interface VirtualKeypadProps {
 
 export const VirtualKeypad: React.FC<VirtualKeypadProps> = ({
   onInsert,
-  isOpen = true,
-  onToggle,
 }) => {
   const { language, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'math' | 'numbers' | 'starters'>('math');

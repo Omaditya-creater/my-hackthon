@@ -17,6 +17,7 @@ export const DoubleTapVoiceListener: React.FC = () => {
 
   const lastTapRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 });
   const hudTimerRef = useRef<any>(null);
+  const chimeCtxRef = useRef<AudioContext | null>(null);
   const { language } = useLanguage();
 
   // Subscribe to page reader state
@@ -24,7 +25,12 @@ export const DoubleTapVoiceListener: React.FC = () => {
     const unsub = pageReaderService.subscribe((state) => {
       setReaderState(state);
     });
-    return unsub;
+    return () => {
+      unsub();
+      if (chimeCtxRef.current && chimeCtxRef.current.state !== 'closed') {
+        chimeCtxRef.current.close().catch(() => {});
+      }
+    };
   }, []);
 
   // Play high-tech Tony Stark Arc Reactor chime via Web Audio API
@@ -32,7 +38,13 @@ export const DoubleTapVoiceListener: React.FC = () => {
     try {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       if (!AudioCtx) return;
-      const ctx = new AudioCtx();
+      if (!chimeCtxRef.current || chimeCtxRef.current.state === 'closed') {
+        chimeCtxRef.current = new AudioCtx();
+      }
+      const ctx = chimeCtxRef.current;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
 
       if (isStop) {
         // Falling tone for stop

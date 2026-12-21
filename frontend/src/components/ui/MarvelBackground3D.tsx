@@ -28,6 +28,12 @@ export const MarvelBackground3D: React.FC<MarvelBackground3DProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    // Keep main academic workspace calm and distraction-free; reserve subtle particle depth for login only
+    if (variant !== 'login') return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -242,6 +248,23 @@ export const MarvelBackground3D: React.FC<MarvelBackground3DProps> = ({
       cancelAnimationFrame(animationFrameId);
     };
   }, [variant]);
+
+  if (variant !== 'login') {
+    return (
+      <div
+        ref={containerRef}
+        className={`marvel-3d-background-root marvel-bg-${variant}`}
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: 'none',
+          background: 'radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.04) 0%, transparent 55%), var(--bg-base)',
+        }}
+      />
+    );
+  }
 
   return (
     <div

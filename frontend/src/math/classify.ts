@@ -1,7 +1,20 @@
 import type { MathProblemType } from './types';
 
+export function normalizeMathInput(input: string): string {
+  return input
+    .trim()
+    .replace(/^(?:please\s+)?(?:solve|calculate|compute|evaluate|simplify|find|what\s+is)\s+(?:the\s+(?:equation|expression|value\s+of)\s+)?/i, '')
+    .replace(/[?।]+$/, '')
+    .replace(/²/g, '^2')
+    .replace(/³/g, '^3')
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/−/g, '-')
+    .trim();
+}
+
 export function classifyProblem(input: string): MathProblemType {
-  const cleaned = input.trim().toLowerCase();
+  const cleaned = normalizeMathInput(input).toLowerCase();
 
   // 1. Derivative check
   if (cleaned.includes('d/dx') || cleaned.includes('derivative') || cleaned.startsWith('diff(')) {
@@ -55,24 +68,25 @@ export function classifyProblem(input: string): MathProblemType {
   // 7. Quadratic check
   if (
     cleaned.includes('=') &&
-    (cleaned.includes('x^2') || cleaned.includes('x²') || cleaned.includes('x*x') || /x\s*\^\s*2/.test(cleaned))
+    (cleaned.includes('x^2') || cleaned.includes('x*x') || /x\s*\^\s*2/.test(cleaned))
   ) {
     return 'quadratic';
   }
 
-  // 8. Linear equation check (contains '=' and variable 'x' or 'y')
+  // 8. Linear equation check (contains '=' and variable)
   if (cleaned.includes('=') && /[a-z]/i.test(cleaned)) {
     return 'linear';
   }
 
-  // 9. Simplification of algebraic expression (no '=')
-  if (/[a-z]/i.test(cleaned) && !cleaned.includes('=')) {
-    return 'simplify';
+  // 9. Pure arithmetic evaluation (including pi / π constants)
+  const withoutPi = cleaned.replace(/\bpi\b|π/g, '3.14159');
+  if (/^[\d\s\+\-\*\/\^\(\)\.]+$/.test(withoutPi)) {
+    return 'expression';
   }
 
-  // 10. Pure arithmetic evaluation (e.g. 14 + 5 * 2)
-  if (/^[\d\s\+\-\*\/\^\(\)\.\%]+$/.test(cleaned)) {
-    return 'expression';
+  // 10. Simplification of algebraic expression (no '=')
+  if (/[a-z]/i.test(cleaned) && !cleaned.includes('=')) {
+    return 'simplify';
   }
 
   return 'unsupported';

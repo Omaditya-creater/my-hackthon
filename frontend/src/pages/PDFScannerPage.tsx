@@ -889,7 +889,7 @@ Where mu is the coefficient of friction and N is normal contact force.`,
           </div>
 
           {/* Main 2-Column Split Interface */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.85fr) minmax(310px, 1.15fr)', gap: '1.5rem', alignItems: 'start' }}>
+          <div className="split-grid-sidebar">
             {/* Column 1: Page Text Reader & Sequential Stepper */}
             <div
               className="card"

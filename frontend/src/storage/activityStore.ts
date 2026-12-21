@@ -1,4 +1,4 @@
-import { db, type DailyActivity } from './db';
+import { db } from './db';
 
 function getTodayString(): string {
   const d = new Date();

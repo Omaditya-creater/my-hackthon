@@ -253,6 +253,37 @@ const BUILTIN_FACTS: VerifiedFact[] = [
     },
   },
   {
+    id: 'geo-0005',
+    category: 'geography',
+    question_variants: [
+      'capital of india',
+      'what is the capital of india',
+      'which city is the capital of india',
+      'is mumbai the capital of india',
+      'भारत की राजधानी',
+      'भारत की राजधानी क्या है',
+      'ଭାରତର ରାଜଧାନୀ',
+      'ଭାରତର ରାଜଧାନୀ କଣ',
+    ],
+    answer: 'New Delhi is the capital of India.',
+    details: 'New Delhi (within the National Capital Territory of Delhi) was inaugurated as the capital of India in 1931. Mumbai is India\'s financial capital, not the national capital.',
+    source: 'National Portal of India (india.gov.in); Survey of India',
+    verified_on: '2026-10-11',
+    valid_until: null,
+    translations: {
+      hi: {
+        answer: 'भारत की राजधानी नई दिल्ली है।',
+        details: 'नई दिल्ली को 1931 में भारत की राजधानी के रूप में उद्घाटित किया गया था। मुंबई भारत की वित्तीय राजधानी है, राष्ट्रीय राजधानी नहीं।',
+        source: 'भारत का राष्ट्रीय पोर्टल (india.gov.in); भारतीय सर्वेक्षण विभाग',
+      },
+      or: {
+        answer: 'ଭାରତର ରାଜଧାନୀ ନୂଆଦିଲ୍ଲୀ ଅଟେ।',
+        details: '୧୯୩୧ ମସିହାରେ ନୂଆଦିଲ୍ଲୀ ଭାରତର ରାଜଧାନୀ ଭାବେ ଉଦ୍ଘାଟିତ ହୋଇଥିଲା। ମୁମ୍ବାଇ ଭାରତର ଆର୍ଥିକ ରାଜଧାନୀ, ଜାତୀୟ ରାଜଧାନୀ ନୁହେଁ।',
+        source: 'ଭାରତ ସରକାରଙ୍କ ଜାତୀୟ ପୋର୍ଟାଲ (india.gov.in)',
+      },
+    },
+  },
+  {
     id: 'sci-0001',
     category: 'science',
     question_variants: [
@@ -1358,27 +1389,47 @@ export function retrieveFactsForQuery(query: string, maxResults = 3): VerifiedFa
       if (queryIsFirst && variantIsCurrent) continue;
 
       let vScore = 0;
+      const isTfVariant = variantClean.includes('true or false');
+      const queryWantsTf = cleanQ.includes('true') || cleanQ.includes('false');
 
       // 1. Exact match
       if (cleanQ === variantClean) {
         vScore = 100;
-      } 
+      }
       // 2. High-confidence phrase containment
-      else if (cleanQ.length >= 8 && variantClean.length >= 8 && (cleanQ.includes(variantClean) || variantClean.includes(cleanQ))) {
-        vScore = 75;
-      } else if (expandedQ.length >= 8 && variantExpanded.length >= 8 && (expandedQ.includes(variantExpanded) || variantExpanded.includes(expandedQ))) {
-        vScore = 65;
+      else if (
+        cleanQ.length >= 8 &&
+        variantClean.length >= 8 &&
+        (cleanQ.includes(variantClean) || variantClean.includes(cleanQ)) &&
+        (!isTfVariant || queryWantsTf)
+      ) {
+        const lenRatio = Math.min(cleanQ.length, variantClean.length) / Math.max(cleanQ.length, variantClean.length);
+        vScore = lenRatio >= 0.55 ? 75 : 52;
+      } else if (
+        expandedQ.length >= 8 &&
+        variantExpanded.length >= 8 &&
+        (expandedQ.includes(variantExpanded) || variantExpanded.includes(expandedQ)) &&
+        (!isTfVariant || queryWantsTf)
+      ) {
+        const lenRatio =
+          Math.min(expandedQ.length, variantExpanded.length) / Math.max(expandedQ.length, variantExpanded.length);
+        vScore = lenRatio >= 0.55 ? 65 : 48;
       } else {
-        // 3. Multi-token overlap with coverage check
-        const commonTokens = tokens.filter((t) => varTokens.includes(t) || variantExpanded.includes(t));
+        // 3. Multi-token overlap with coverage & precision check
+        const commonTokens = tokens.filter((t) => varTokens.includes(t));
         const tokenCoverage = tokens.length > 0 ? commonTokens.length / tokens.length : 0;
-        
+        const tokenPrecision = varTokens.length > 0 ? commonTokens.length / varTokens.length : 0;
+
         // Require at least 2 tokens overlap OR 100% of a short query overlaps
         if (commonTokens.length >= 2) {
-          vScore = 30 + commonTokens.length * 10 * tokenCoverage;
+          vScore = 30 + commonTokens.length * 10 * tokenCoverage * (0.5 + 0.5 * tokenPrecision);
         } else if (commonTokens.length === 1 && tokens.length === 1 && variantClean.length < 30) {
           vScore = 35;
         }
+      }
+
+      if (isTfVariant && !queryWantsTf) {
+        vScore *= 0.65;
       }
 
       if (vScore > bestVariantScore) {

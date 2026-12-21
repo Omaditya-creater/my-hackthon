@@ -833,7 +833,7 @@ export const ProfilePage: React.FC = () => {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
               gap: '1.5rem',
               marginBottom: '2rem',
             }}
@@ -1373,7 +1373,7 @@ export const ProfilePage: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: '1rem' }}>
               {[
                 {
                   icon: '📐',
@@ -1485,7 +1485,7 @@ export const ProfilePage: React.FC = () => {
               <label style={{ display: 'block', fontSize: '0.88rem', fontWeight: 700, color: '#ffffff', marginBottom: '6px' }}>
                 Pedagogical Step Level (Document 06)
               </label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+              <div className="responsive-3col">
                 {[
                   { lvl: 1 as const, title: 'Level 1: Intuitive', desc: 'Simple everyday analogies' },
                   { lvl: 2 as const, title: 'Level 2: Standard', desc: 'Standard high-school syllabus' },

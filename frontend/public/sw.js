@@ -4,7 +4,7 @@
  * Rubric requirement: "Stays useful on poor or intermittent connectivity, and fully offline where feasible — cached content, edge models, sync on reconnect"
  */
 
-const CACHE_NAME = 'neurobridge-core-v2';
+const CACHE_NAME = 'neurobridge-core-v3';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -90,6 +90,8 @@ self.addEventListener('fetch', (event) => {
       })
     );
     return;
+  }
+
   // File downloads -> Network-only (stream directly through browser download manager)
   if (url.pathname.startsWith('/downloads/')) {
     event.respondWith(fetch(request));

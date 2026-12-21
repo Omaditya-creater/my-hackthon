@@ -1,5 +1,5 @@
 import type { MathSolution } from './types';
-import { classifyProblem } from './classify';
+import { classifyProblem, normalizeMathInput } from './classify';
 import { solveLinear } from './steps/linear';
 import { solveQuadratic } from './steps/quadratic';
 import { solveSystem2x2 } from './steps/system2x2';
@@ -17,30 +17,31 @@ export function solveMathProblem(input: string): MathSolution {
     throw new Error('Please enter a mathematical expression or equation.');
   }
 
-  const type = classifyProblem(trimmed);
+  const normalized = normalizeMathInput(trimmed);
+  const type = classifyProblem(normalized);
 
   try {
     switch (type) {
       case 'linear':
-        return solveLinear(trimmed);
+        return solveLinear(normalized);
       case 'quadratic':
-        return solveQuadratic(trimmed);
+        return solveQuadratic(normalized);
       case 'system2x2':
-        return solveSystem2x2(trimmed);
+        return solveSystem2x2(normalized);
       case 'derivative':
-        return solveDerivative(trimmed);
+        return solveDerivative(normalized);
       case 'integral':
-        return solveIntegral(trimmed);
+        return solveIntegral(normalized);
       case 'trigonometry':
-        return solveTrigonometry(trimmed);
+        return solveTrigonometry(normalized);
       case 'logarithm':
-        return solveLogarithm(trimmed);
+        return solveLogarithm(normalized);
       case 'arithmetic_advanced':
-        return solveArithmeticAdvanced(trimmed);
+        return solveArithmeticAdvanced(normalized);
       case 'simplify':
-        return solveSimplify(trimmed);
+        return solveSimplify(normalized);
       case 'expression':
-        return solveExpression(trimmed);
+        return solveExpression(normalized);
       case 'unsupported':
       default:
         return {

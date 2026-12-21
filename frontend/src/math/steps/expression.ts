@@ -3,12 +3,19 @@ import type { MathStep, MathSolution } from '../types';
 // Safe arithmetic expression parser (Shunting-yard algorithm, NO eval)
 export function evaluateArithmetic(expr: string): number {
   const tokens: string[] = [];
-  const cleaned = expr.replace(/\s+/g, '');
+  const cleaned = expr
+    .replace(/\s+/g, '')
+    .replace(/²/g, '^2')
+    .replace(/³/g, '^3')
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/−/g, '-')
+    .replace(/\bpi\b|π/gi, Math.PI.toString());
 
   let i = 0;
   while (i < cleaned.length) {
     const char = cleaned[i];
-    if (char >= '0' && char <= '9' || char === '.') {
+    if ((char >= '0' && char <= '9') || char === '.') {
       let num = '';
       while (i < cleaned.length && ((cleaned[i] >= '0' && cleaned[i] <= '9') || cleaned[i] === '.')) {
         num += cleaned[i];
@@ -19,14 +26,18 @@ export function evaluateArithmetic(expr: string): number {
     } else if ('+-*/^()'.includes(char)) {
       // Check for unary minus e.g. at start or after ( or operator
       if (char === '-' && (tokens.length === 0 || '(*+-/^'.includes(tokens[tokens.length - 1]))) {
-        i++;
-        let num = '-';
-        while (i < cleaned.length && ((cleaned[i] >= '0' && cleaned[i] <= '9') || cleaned[i] === '.')) {
-          num += cleaned[i];
+        if (i + 1 < cleaned.length && ((cleaned[i + 1] >= '0' && cleaned[i + 1] <= '9') || cleaned[i + 1] === '.')) {
           i++;
+          let num = '-';
+          while (i < cleaned.length && ((cleaned[i] >= '0' && cleaned[i] <= '9') || cleaned[i] === '.')) {
+            num += cleaned[i];
+            i++;
+          }
+          tokens.push(num);
+          continue;
         }
-        tokens.push(num);
-        continue;
+        // Unary minus before '(' e.g. -(2+3) -> 0 - (2+3)
+        tokens.push('0');
       }
       tokens.push(char);
       i++;
@@ -61,7 +72,9 @@ export function evaluateArithmetic(expr: string): number {
       while (
         opStack.length > 0 &&
         opStack[opStack.length - 1] !== '(' &&
-        precedence[opStack[opStack.length - 1]] >= precedence[token]
+        (token === '^'
+          ? precedence[opStack[opStack.length - 1]] > precedence[token]
+          : precedence[opStack[opStack.length - 1]] >= precedence[token])
       ) {
         outputQueue.push(opStack.pop()!);
       }

@@ -2,15 +2,14 @@ import type { MathStep, MathSolution } from '../types';
 
 export function solveDerivative(rawInput: string): MathSolution {
   // Extract target expression from d/dx(...) or derivative of ...
-  let expr = rawInput;
+  let expr = rawInput.replace(/²/g, '^2').replace(/³/g, '^3');
   expr = expr.replace(/d\/dx/i, '');
   expr = expr.replace(/derivative of/i, '');
   expr = expr.replace(/diff\(/i, '').replace(/\)$/, '');
   expr = expr.replace(/^\(/, '').replace(/\)$/, '').trim();
 
-  // Tokenize polynomial terms
-  const regex = /([+-]?[^+-]+)/g;
-  const tokens = expr.replace(/\s+/g, '').match(regex) || [];
+  // Tokenize polynomial terms without splitting negative exponents like x^-1
+  const tokens = expr.replace(/\s+/g, '').split(/(?<!\^)(?=[+-])/).filter(Boolean);
 
   interface PolyTerm {
     coeff: number;

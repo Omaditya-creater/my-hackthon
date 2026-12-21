@@ -152,8 +152,12 @@ export function solveTrigonometry(rawInput: string): MathSolution {
       if (fn === 'sin') val = Math.sin(rad);
       else if (fn === 'cos') val = Math.cos(rad);
       else if (fn === 'tan') val = Math.tan(rad);
+      else if (fn === 'cot') val = Math.abs(Math.sin(rad)) < 1e-12 ? Infinity : 1 / Math.tan(rad);
+      else if (fn === 'sec') val = Math.abs(Math.cos(rad)) < 1e-12 ? Infinity : 1 / Math.cos(rad);
+      else if (fn === 'csc') val = Math.abs(Math.sin(rad)) < 1e-12 ? Infinity : 1 / Math.sin(rad);
 
-      const rounded = Math.round(val * 10000) / 10000;
+      const isUndefined = !Number.isFinite(val) || Math.abs(val) > 1e10;
+      const rounded = isUndefined ? 'Undefined (∞)' : `${Math.round(val * 10000) / 10000}`;
       const steps: MathStep[] = [
         {
           stepNumber: 1,

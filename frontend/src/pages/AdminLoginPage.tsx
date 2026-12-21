@@ -127,10 +127,11 @@ export const AdminLoginPage: React.FC = () => {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
         position: 'relative',
-        padding: '1.5rem',
-        overflow: 'hidden',
+        padding: '1.25rem 1rem 2.5rem 1rem',
+        overflowX: 'hidden',
+        overflowY: 'auto',
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
         color: '#f8fafc',
       }}
@@ -141,13 +142,15 @@ export const AdminLoginPage: React.FC = () => {
       {/* Top Header Navigation */}
       <div
         style={{
-          position: 'absolute',
-          top: '1.25rem',
-          left: '1.5rem',
-          right: '1.5rem',
+          width: '100%',
+          maxWidth: '1040px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '0.75rem',
+          marginBottom: '1.5rem',
+          position: 'relative',
           zIndex: 20,
         }}
       >
@@ -215,7 +218,8 @@ export const AdminLoginPage: React.FC = () => {
           position: 'relative',
           zIndex: 10,
           width: '470px',
-          maxWidth: '92vw',
+          maxWidth: '94vw',
+          margin: 'auto 0',
           backgroundColor: 'rgba(9, 14, 26, 0.9)',
           border: '1px solid rgba(56, 189, 248, 0.35)',
           borderRadius: '20px',

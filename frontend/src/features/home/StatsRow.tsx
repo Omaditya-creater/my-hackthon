@@ -37,28 +37,28 @@ export const StatsRow: React.FC = () => {
       label: t('home.stats_streak', 'Day Streak'),
       value: `${streak}`,
       icon: Flame,
-      color: '#F59E0B',
-      sub: streak > 0 ? 'Consistent practice!' : 'Start solving',
+      color: 'var(--text-secondary)',
+      sub: streak > 0 ? 'Active daily streak' : 'Start solving today',
     },
     {
       label: t('home.stats_solved', 'Problems Solved'),
       value: problemsSolved.toString(),
       icon: CheckCircle,
-      color: '#10B981',
-      sub: t('math.checked', 'Verified ✔'),
+      color: 'var(--text-secondary)',
+      sub: t('math.checked', 'Verified on-device'),
     },
     {
       label: t('home.stats_due', 'Cards Due Today'),
       value: cardsDue.toString(),
       icon: Clock,
-      color: '#38BDF8',
-      sub: cardsDue > 0 ? 'Ready for review' : 'All caught up!',
+      color: 'var(--text-secondary)',
+      sub: cardsDue > 0 ? 'Ready for review' : 'All caught up',
     },
     {
       label: t('home.stats_saved', 'Saved Cards'),
       value: cardsSaved.toString(),
       icon: BookOpen,
-      color: '#818CF8',
+      color: 'var(--text-secondary)',
       sub: t('cards.title', 'Flashcards'),
     },
   ];
@@ -72,11 +72,11 @@ export const StatsRow: React.FC = () => {
         margin: '1.5rem 0',
       }}
     >
-      {stats.map((s, idx) => {
+      {stats.map((s) => {
         const Icon = s.icon;
         return (
           <div
-            key={idx}
+            key={s.label}
             className="card"
             style={{
               display: 'flex',
@@ -99,20 +99,22 @@ export const StatsRow: React.FC = () => {
                 style={{
                   width: '32px',
                   height: '32px',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'rgba(255,255,255,0.04)',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <Icon size={18} color={s.color} />
+                <Icon size={16} strokeWidth={1.75} color={s.color} />
               </div>
             </div>
             <div
+              className="tabular-nums"
               style={{
-                fontSize: '1.85rem',
-                fontWeight: 700,
+                fontSize: '1.75rem',
+                fontWeight: 600,
                 color: 'var(--text-primary)',
                 fontFamily: 'var(--font-heading)',
               }}
@@ -121,7 +123,7 @@ export const StatsRow: React.FC = () => {
             </div>
             <div
               style={{
-                fontSize: '0.775rem',
+                fontSize: '0.78rem',
                 color: 'var(--text-muted)',
                 marginTop: '0.25rem',
               }}

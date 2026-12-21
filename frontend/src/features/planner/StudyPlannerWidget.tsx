@@ -201,29 +201,29 @@ export const StudyPlannerWidget: React.FC<StudyPlannerWidgetProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: stats.overdue > 0 ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
           gap: '1rem',
           padding: '0.75rem 0 1.25rem 0',
-          borderBottom: '1px solid #f1f5f9',
+          borderBottom: '1px solid var(--border-subtle, rgba(56, 189, 248, 0.15))',
           marginBottom: '1.25rem',
         }}
       >
         <div>
-          <div style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 500 }}>Total tasks</div>
-          <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a', marginTop: '2px' }}>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary, #94a3b8)', fontWeight: 500 }}>Total tasks</div>
+          <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary, #f8fafc)', marginTop: '2px' }}>
             {stats.total}
           </div>
         </div>
 
         <div>
-          <div style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 500 }}>Completed</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary, #94a3b8)', fontWeight: 500 }}>Completed</div>
           <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#10b981', marginTop: '2px' }}>
             {stats.completed}
           </div>
         </div>
 
         <div>
-          <div style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 500 }}>Due soon</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary, #94a3b8)', fontWeight: 500 }}>Due soon</div>
           <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#f59e0b', marginTop: '2px' }}>
             {stats.dueSoon}
           </div>
@@ -246,16 +246,16 @@ export const StudyPlannerWidget: React.FC<StudyPlannerWidgetProps> = ({
             style={{
               padding: '2rem 1rem',
               textAlign: 'center',
-              backgroundColor: '#f8fafc',
+              backgroundColor: 'rgba(15, 23, 42, 0.45)',
               borderRadius: '12px',
-              border: '1px dashed #cbd5e1',
+              border: '1px dashed var(--border-medium, rgba(56, 189, 248, 0.28))',
             }}
           >
-            <Clock size={32} color="#94a3b8" style={{ margin: '0 auto 8px auto' }} />
-            <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600, color: '#475569' }}>
+            <Clock size={32} color="var(--text-secondary, #94a3b8)" style={{ margin: '0 auto 8px auto' }} />
+            <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary, #f8fafc)' }}>
               No study tasks yet!
             </p>
-            <p style={{ margin: '4px 0 12px 0', fontSize: '0.8rem', color: '#94a3b8' }}>
+            <p style={{ margin: '4px 0 12px 0', fontSize: '0.8rem', color: 'var(--text-secondary, #94a3b8)' }}>
               Add assignments or exam review milestones to track your deadlines.
             </p>
             <button
@@ -302,11 +302,12 @@ export const StudyPlannerWidget: React.FC<StudyPlannerWidgetProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
+                    flexWrap: 'wrap',
                     gap: '0.75rem',
                     marginBottom: '0.4rem',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0, flex: '1 1 200px' }}>
                     <button
                       type="button"
                       onClick={(e) => handleToggle(e, task.id)}

@@ -964,7 +964,7 @@ export const NewsPage: React.FC = () => {
         </div>
 
         {/* Live Search Input */}
-        <div style={{ position: 'relative', minWidth: '260px' }}>
+        <div style={{ position: 'relative', flex: '1 1 240px', minWidth: 0, maxWidth: '380px' }}>
           <Search
             size={16}
             style={{
@@ -1021,7 +1021,7 @@ export const NewsPage: React.FC = () => {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
             gap: '1.25rem',
           }}
         >

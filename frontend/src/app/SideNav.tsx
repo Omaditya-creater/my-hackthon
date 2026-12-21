@@ -29,9 +29,10 @@ import { AppDownloadModal } from '../components/ui/AppDownloadModal';
 interface SideNavProps {
   onItemClick?: () => void;
   onClose?: () => void;
+  onOpenDownload?: () => void;
 }
 
-export const SideNav: React.FC<SideNavProps> = ({ onItemClick, onClose }) => {
+export const SideNav: React.FC<SideNavProps> = ({ onItemClick, onClose, onOpenDownload }) => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const [currentUser, setCurrentUser] = useState<AuthSessionUser | null>(() => getCurrentAuthUser());
@@ -45,13 +46,13 @@ export const SideNav: React.FC<SideNavProps> = ({ onItemClick, onClose }) => {
 
   const navItems = [
     { to: '/', label: t('nav.home', 'Home'), icon: Home },
-    { to: '/news', label: t('nav.news', 'Current Affairs & News'), icon: Globe2, badge: 'LIVE' },
+    { to: '/news', label: t('nav.news', 'Current Affairs & News'), icon: Globe2, badge: 'Live' },
     { to: '/solve', label: t('nav.solve', 'Solve Math'), icon: Calculator },
     { to: '/ask', label: t('nav.ask', 'Ask a Question'), icon: HelpCircle },
     { to: '/scan', label: t('nav.scan', 'PDF Scanner'), icon: FileText },
     { to: '/graph', label: t('nav.graph', 'Graph & Sound'), icon: Activity },
-    { to: '/india-map', label: t('nav.indiaMap', 'Map of India (भारत)'), icon: Compass, badge: 'NEW' },
-    { to: '/planner', label: t('nav.planner', 'Study Planner'), icon: CalendarCheck, badge: 'NEW' },
+    { to: '/india-map', label: t('nav.indiaMap', 'Map of India (भारत)'), icon: Compass },
+    { to: '/planner', label: t('nav.planner', 'Study Planner'), icon: CalendarCheck, badge: 'New' },
     { to: '/flashcards', label: t('nav.flashcards', 'Flashcards'), icon: Layers },
     { to: '/voice-learning', label: t('nav.voice', 'Voice Learning'), icon: Volume2 },
     { to: '/history', label: t('nav.history', 'My History'), icon: Clock },
@@ -144,21 +145,22 @@ export const SideNav: React.FC<SideNavProps> = ({ onItemClick, onClose }) => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.75rem',
-                padding: '0.75rem 1rem',
+                padding: '0.625rem 0.875rem',
                 borderRadius: 'var(--radius-md)',
-                color: isActive ? '#FFFFFF' : 'var(--text-secondary)',
-                background: isActive ? 'linear-gradient(135deg, rgba(2, 132, 199, 0.4) 0%, rgba(56, 189, 248, 0.15) 100%)' : 'transparent',
+                color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                background: isActive ? 'var(--bg-elevated)' : 'transparent',
                 fontWeight: isActive ? 600 : 500,
-                fontSize: '0.925rem',
-                border: isActive ? '1px solid rgba(56, 189, 248, 0.4)' : '1px solid transparent',
+                fontSize: '0.9rem',
+                border: isActive ? '1px solid var(--border-medium)' : '1px solid transparent',
                 textDecoration: 'none',
-                transition: 'all 0.15s ease',
+                transition: 'background-color 150ms ease, color 150ms ease, border-color 150ms ease',
               })}
             >
               {({ isActive }) => (
                 <>
                   <Icon
-                    size={20}
+                    size={18}
+                    strokeWidth={1.75}
                     color={isActive ? 'var(--accent-primary)' : 'currentColor'}
                   />
                   <span>{item.label}</span>
@@ -166,14 +168,10 @@ export const SideNav: React.FC<SideNavProps> = ({ onItemClick, onClose }) => {
                     <span
                       style={{
                         marginLeft: 'auto',
-                        fontSize: '0.65rem',
-                        fontWeight: 700,
-                        backgroundColor: '#ef4444',
-                        color: '#ffffff',
-                        padding: '1px 6px',
-                        borderRadius: '9999px',
-                        letterSpacing: '0.04em',
-                        boxShadow: '0 0 8px rgba(239, 68, 68, 0.6)',
+                        fontSize: '0.7rem',
+                        fontWeight: 500,
+                        color: 'var(--text-muted)',
+                        fontFamily: 'var(--font-mono)',
                       }}
                     >
                       {(item as any).badge}
@@ -190,34 +188,37 @@ export const SideNav: React.FC<SideNavProps> = ({ onItemClick, onClose }) => {
           type="button"
           id="sidenav-download-app-btn"
           onClick={() => {
-            setIsDownloadOpen(true);
+            if (onOpenDownload) {
+              onOpenDownload();
+            } else {
+              setIsDownloadOpen(true);
+            }
             if (onClose) onClose();
           }}
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '0.75rem 1rem',
+            padding: '0.625rem 0.875rem',
             borderRadius: 'var(--radius-md)',
-            color: '#38bdf8',
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.18) 0%, rgba(245, 158, 11, 0.12) 100%)',
-            border: '1px solid rgba(56, 189, 248, 0.35)',
-            fontWeight: 700,
+            color: 'var(--text-primary)',
+            background: 'var(--bg-elevated)',
+            border: '1px solid var(--border-subtle)',
+            fontWeight: 500,
             fontSize: '0.88rem',
             cursor: 'pointer',
             margin: '0.5rem 0',
             width: '100%',
             textAlign: 'left',
-            boxShadow: '0 0 12px rgba(56, 189, 248, 0.15)',
-            transition: 'all 0.15s ease',
+            transition: 'background-color 150ms ease, border-color 150ms ease',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <Download size={20} color="#38bdf8" />
-            <span>Download / Install App</span>
+            <Download size={18} strokeWidth={1.75} color="var(--accent-primary)" />
+            <span>Install Offline App</span>
           </div>
-          <span style={{ fontSize: '0.68rem', padding: '2px 7px', background: 'rgba(56, 189, 248, 0.25)', borderRadius: '4px', color: '#38bdf8', fontWeight: 800 }}>
-            OFFLINE
+          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+            Offline
           </span>
         </button>
 
