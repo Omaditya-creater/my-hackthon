@@ -6,7 +6,6 @@ import {
   Clock,
   Calendar,
   User,
-  LogOut,
   HelpCircle,
   FileText,
   Sun,
@@ -16,7 +15,7 @@ import {
 } from 'lucide-react';
 
 import { useLanguage } from '../../i18n/LanguageContext';
-import { getCurrentAuthUser, logoutAuthUser, type AuthSessionUser } from '../../services/userService';
+import { getCurrentAuthUser, type AuthSessionUser } from '../../services/userService';
 import { WelcomeTunePlayer } from './WelcomeTunePlayer';
 
 export const WelcomeBanner: React.FC = () => {
@@ -111,11 +110,6 @@ export const WelcomeBanner: React.FC = () => {
     year: 'numeric',
   });
 
-  const handleLogout = () => {
-    logoutAuthUser();
-    setCurrentUser(null);
-  };
-
   const displayName = currentUser ? (currentUser.name || currentUser.username) : null;
 
   return (
@@ -200,7 +194,8 @@ export const WelcomeBanner: React.FC = () => {
           >
             {displayName ? (
               <>
-                {t('home.workspace_for', 'Study Workspace')} · {displayName}
+                {t('home.workspace_for', 'Study Workspace')}{' '}
+                <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>· {displayName}</span>
               </>
             ) : (
               <>Neurobridge Study Workspace</>
@@ -330,10 +325,11 @@ export const WelcomeBanner: React.FC = () => {
 
           {/* User Session Quick Card / Action */}
           {currentUser ? (
-            <div
+            <Link
+              to="/profile"
               style={{
-                background: 'rgba(15, 23, 42, 0.45)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-subtle)',
                 borderRadius: 'var(--radius-md)',
                 padding: '0.75rem 1rem',
                 width: '100%',
@@ -341,35 +337,23 @@ export const WelcomeBanner: React.FC = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 fontSize: '0.825rem',
+                textDecoration: 'none',
+                transition: 'border-color 150ms ease, background-color 150ms ease',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '1.2rem' }}>{currentUser.avatar}</span>
-                <div>
-                  <div style={{ fontWeight: 600, color: '#f1f5f9' }}>{currentUser.name || currentUser.username}</div>
-                  <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                <span style={{ fontSize: '1.1rem' }}>{currentUser.avatar}</span>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {currentUser.name || currentUser.username}
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--status-success)' }}>
                     {t('home.session_active', 'Session active')}
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="btn btn-ghost btn-sm"
-                style={{
-                  padding: '4px 8px',
-                  color: '#f87171',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  fontSize: '0.75rem',
-                }}
-                title={t('home.logout', 'Log out')}
-              >
-                <LogOut size={13} />
-                <span>{t('home.logout', 'Log out')}</span>
-              </button>
-            </div>
+              <ArrowRight size={14} color="var(--text-secondary)" style={{ flexShrink: 0 }} />
+            </Link>
           ) : (
             <Link
               to="/login"

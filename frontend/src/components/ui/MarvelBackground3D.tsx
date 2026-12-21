@@ -260,7 +260,8 @@ export const MarvelBackground3D: React.FC<MarvelBackground3DProps> = ({
           inset: 0,
           zIndex: 0,
           pointerEvents: 'none',
-          background: 'radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.04) 0%, transparent 55%), var(--bg-base)',
+          background:
+            'radial-gradient(ellipse 75% 42% at 50% -8%, rgba(99, 102, 241, 0.16) 0%, transparent 62%), radial-gradient(ellipse 50% 35% at 88% 12%, rgba(45, 212, 191, 0.07) 0%, transparent 60%), radial-gradient(ellipse 45% 32% at 12% 88%, rgba(56, 189, 248, 0.05) 0%, transparent 65%), var(--bg-base)',
         }}
       />
     );

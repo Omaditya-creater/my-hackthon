@@ -72,9 +72,9 @@ export const ProfilePicker: React.FC = () => {
               }}
               style={{
                 position: 'relative',
-                background: isSelected ? 'var(--bg-elevated)' : 'var(--bg-glass-card)',
+                background: isSelected ? 'var(--accent-primary-subtle)' : 'var(--bg-glass-card)',
                 border: isSelected
-                  ? '2px solid var(--accent-primary)'
+                  ? '1px solid var(--accent-primary)'
                   : isDisabled
                   ? '1px dashed var(--border-subtle)'
                   : '1px solid var(--border-subtle)',
@@ -82,10 +82,11 @@ export const ProfilePicker: React.FC = () => {
                 padding: '1.25rem',
                 cursor: isDisabled ? 'not-allowed' : 'pointer',
                 opacity: isDisabled ? 0.55 : 1,
-                transition: 'all 0.2s ease',
+                transition: 'border-color 180ms ease, background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
+                boxShadow: isSelected ? 'var(--shadow-sm)' : 'none',
               }}
             >
               <div>

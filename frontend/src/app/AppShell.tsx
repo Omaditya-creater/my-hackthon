@@ -6,7 +6,7 @@ import { MobileQuickNav } from './MobileQuickNav';
 import { SkipLinks } from '../accessibility/SkipLinks';
 import { useAnnounce } from '../accessibility/useAnnounce';
 import { CaptionBar } from '../features/captions/CaptionBar';
-import { PageAssistantPrompt, AssistantPageBanner } from '../features/assistant/PageAssistantPrompt';
+import { PageAssistantPrompt } from '../features/assistant/PageAssistantPrompt';
 import { MarvelBackground3D } from '../components/ui/MarvelBackground3D';
 import { AppDownloadModal } from '../components/ui/AppDownloadModal';
 
@@ -139,8 +139,9 @@ export const AppShell: React.FC<AppShellProps> = ({
         />
 
         <main id="main-content" className="main-content" tabIndex={-1}>
-          <AssistantPageBanner />
-          <Outlet />
+          <div key={location.pathname} className="route-transition">
+            <Outlet />
+          </div>
         </main>
       </div>
 

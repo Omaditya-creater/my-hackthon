@@ -68,15 +68,12 @@ export const WelcomeTunePlayer: React.FC = () => {
   return (
     <div
       style={{
-        background: 'rgba(15, 23, 42, 0.7)',
-        backdropFilter: 'blur(14px)',
-        WebkitBackdropFilter: 'blur(14px)',
-        border: '1px solid rgba(56, 189, 248, 0.25)',
+        background: 'var(--bg-surface)',
+        border: '1px solid var(--border-subtle)',
         borderRadius: 'var(--radius-md)',
         padding: '0.75rem 1rem',
         marginTop: '1.25rem',
-        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
-        transition: 'all 0.2s ease',
+        transition: 'border-color 160ms ease, background-color 160ms ease',
       }}
       role="region"
       aria-label="Welcome Music Tune Controls"
@@ -98,15 +95,16 @@ export const WelcomeTunePlayer: React.FC = () => {
               height: '36px',
               borderRadius: 'var(--radius-sm)',
               background: tuneState.isPlaying
-                ? 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)'
-                : 'rgba(56, 189, 248, 0.12)',
-              border: '1px solid rgba(56, 189, 248, 0.4)',
+                ? 'var(--accent-primary-subtle)'
+                : 'var(--bg-elevated)',
+              border: tuneState.isPlaying
+                ? '1px solid var(--accent-primary)'
+                : '1px solid var(--border-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: tuneState.isPlaying ? '#ffffff' : '#38bdf8',
-              boxShadow: tuneState.isPlaying ? '0 0 14px rgba(56, 189, 248, 0.5)' : 'none',
-              transition: 'all 0.25s ease',
+              color: tuneState.isPlaying ? 'var(--accent-primary)' : 'var(--accent-teal)',
+              transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease',
             }}
           >
             {tuneState.isPlaying ? (
@@ -123,13 +121,13 @@ export const WelcomeTunePlayer: React.FC = () => {
               </span>
               <span
                 style={{
-                  fontSize: '0.72rem',
+                  fontSize: '0.7rem',
                   padding: '1px 7px',
-                  borderRadius: '999px',
-                  background: 'rgba(56, 189, 248, 0.15)',
-                  color: '#38bdf8',
-                  border: '1px solid rgba(56, 189, 248, 0.3)',
-                  fontWeight: 600,
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-elevated)',
+                  color: 'var(--text-secondary)',
+                  border: '1px solid var(--border-subtle)',
+                  fontWeight: 500,
                 }}
               >
                 {currentPreset.name}
@@ -205,14 +203,14 @@ export const WelcomeTunePlayer: React.FC = () => {
           <button
             type="button"
             onClick={handleTogglePlay}
-            className={`btn btn-sm ${tuneState.isPlaying ? 'btn-danger' : 'btn-primary'}`}
+            className={`btn btn-sm ${tuneState.isPlaying ? 'btn-primary' : 'btn-secondary'}`}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
               padding: '0.4rem 0.85rem',
               fontSize: '0.82rem',
-              fontWeight: 600,
+              fontWeight: 500,
             }}
             aria-label={tuneState.isPlaying ? 'Stop Welcome Tune' : 'Play Welcome Tune'}
           >
@@ -282,24 +280,24 @@ export const WelcomeTunePlayer: React.FC = () => {
         <div
           style={{
             marginTop: '0.65rem',
-            padding: '0.4rem 0.75rem',
+            padding: '0.45rem 0.75rem',
             borderRadius: 'var(--radius-sm)',
-            background: 'rgba(56, 189, 248, 0.1)',
-            border: '1px solid rgba(56, 189, 248, 0.25)',
+            background: 'var(--accent-primary-subtle)',
+            border: '1px solid var(--border-subtle)',
             fontSize: '0.78rem',
-            color: '#7dd3fc',
+            color: 'var(--text-secondary)',
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
           }}
           role="status"
         >
-          <Sparkles size={14} color="#38bdf8" />
+          <Sparkles size={13} color="var(--accent-primary)" />
           <span>
-            <strong>{t('tune.caption_prefix', 'Visual Caption')}:</strong>{' '}
+            <strong style={{ color: 'var(--text-primary)' }}>Visual Caption:</strong>{' '}
             {tuneState.isPlaying
               ? `Playing "${currentPreset.name}" (${currentPreset.description})`
-              : `Welcoming Melody: "${currentPreset.name}" ready to play`}
+              : `"${currentPreset.name}" ready to play`}
           </span>
         </div>
       )}

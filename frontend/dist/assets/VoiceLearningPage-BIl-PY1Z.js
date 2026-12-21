@@ -1,4 +1,4 @@
-import{r as e}from"./rolldown-runtime-hePW80VL.js";import{$ as t,H as n}from"./page-admin-DaYKXChK.js";import{L as r,P as i,S as a,x as o,y as s}from"./vendor-icons-BOuubG3r.js";import{d as c,u as l}from"./index-C9bUF7_a.js";import{t as u}from"./useSpeechOutput-CkVFjnp8.js";var d=e(t(),1),f=n(),p=()=>{let{modes:e}=l(),{t}=c(),[n,p]=(0,d.useState)(`Quadratic equations model parabolic trajectories and orbits.
+import{r as e}from"./rolldown-runtime-hePW80VL.js";import{$ as t,H as n}from"./page-admin-DaYKXChK.js";import{L as r,P as i,S as a,x as o,y as s}from"./vendor-icons-BOuubG3r.js";import{d as c,u as l}from"./index-DaOrrfNd.js";import{t as u}from"./useSpeechOutput-BqZLMJKM.js";var d=e(t(),1),f=n(),p=()=>{let{modes:e}=l(),{t}=c(),[n,p]=(0,d.useState)(`Quadratic equations model parabolic trajectories and orbits.
 The standard form is ax squared plus bx plus c equals zero.
 The discriminant delta determines the quantity and nature of the solutions.
 When delta is positive, two distinct real roots cross the horizontal axis.
